@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FitForge AI - Personal Fitness Coach</title>
+  <meta name="description" content="AI powered fitness coach app for workouts, diet, progress tracking, chatbot and voice commands." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="assets/fitforge-icon.svg" />
+  <link rel="apple-touch-icon" href="assets/fitforge-icon.svg" />
+  <meta name="theme-color" content="#79ffb7" />
+  <style>
+    :root{
+      --bg:#070912;--panel:#0e1324;--panel2:#121a31;--card:#11182c;--muted:#9aa7c7;--text:#f7f9ff;
+      --brand:#79ffb7;--brand2:#6ee7ff;--accent:#a78bfa;--danger:#ff6b8a;--warning:#ffd166;
+      --ring: rgba(121,255,183,.25);--border: rgba(255,255,255,.09);--shadow:0 24px 80px rgba(0,0,0,.45);
+      --radius:24px;
+    }
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:radial-gradient(circle at 20% 0%,rgba(121,255,183,.17),transparent 30%),radial-gradient(circle at 90% 10%,rgba(110,231,255,.14),transparent 28%),radial-gradient(circle at 60% 80%,rgba(167,139,250,.14),transparent 35%),var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+    body:before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:44px 44px;mask-image:linear-gradient(to bottom,black,transparent);pointer-events:none;z-index:-1}
+    a{color:inherit;text-decoration:none} button,input,select,textarea{font:inherit} .wrap{width:min(1180px,calc(100% - 32px));margin:auto}.hide{display:none!important}.sr{position:absolute;left:-9999px}
+    .topbar{position:sticky;top:0;z-index:50;background:rgba(7,9,18,.72);backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}.nav{height:72px;display:flex;align-items:center;justify-content:space-between;gap:14px}.logo{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:-.04em;font-size:1.22rem}.mark{width:42px;height:42px;border-radius:15px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;color:#07121a;box-shadow:0 0 35px rgba(121,255,183,.35);font-weight:1000}.navlinks{display:flex;align-items:center;gap:8px;color:var(--muted);font-weight:700}.navlinks a{padding:10px 12px;border-radius:12px}.navlinks a:hover,.navlinks a.active{background:rgba(255,255,255,.07);color:var(--text)}.nav-actions{display:flex;align-items:center;gap:10px}.select,.input{background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text);border-radius:14px;padding:12px 14px;outline:none;width:100%}.select:focus,.input:focus,textarea:focus{box-shadow:0 0 0 4px var(--ring);border-color:rgba(121,255,183,.5)}select option{background:#10172a;color:#fff}.btn{border:0;border-radius:16px;padding:12px 17px;font-weight:900;cursor:pointer;color:#07121a;background:linear-gradient(135deg,var(--brand),var(--brand2));box-shadow:0 12px 28px rgba(121,255,183,.16);transition:.2s transform,.2s opacity}.btn:hover{transform:translateY(-1px)}.btn.secondary{background:rgba(255,255,255,.07);color:var(--text);border:1px solid var(--border);box-shadow:none}.btn.danger{background:rgba(255,107,138,.15);color:#ffd5dd;border:1px solid rgba(255,107,138,.25);box-shadow:none}.btn.small{padding:9px 12px;border-radius:13px;font-size:.9rem}.hero{padding:70px 0 34px}.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:30px;align-items:center}.badge{display:inline-flex;gap:10px;align-items:center;color:#d9fff0;background:rgba(121,255,183,.09);border:1px solid rgba(121,255,183,.22);padding:9px 13px;border-radius:999px;font-weight:800;font-size:.9rem}.pulse{width:9px;height:9px;border-radius:99px;background:var(--brand);box-shadow:0 0 0 7px rgba(121,255,183,.12)}h1{font-size:clamp(2.5rem,7vw,5.8rem);line-height:.92;margin:22px 0 18px;letter-spacing:-.075em}.gradient{background:linear-gradient(135deg,var(--brand),var(--brand2),var(--accent));-webkit-background-clip:text;background-clip:text;color:transparent}.lead{font-size:clamp(1rem,2vw,1.25rem);color:#c4cce2;line-height:1.7;max-width:680px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}.mini-stat{background:rgba(255,255,255,.055);border:1px solid var(--border);border-radius:20px;padding:17px}.mini-stat b{display:block;font-size:1.4rem}.mini-stat span{color:var(--muted);font-size:.9rem}.phone{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.15);border-radius:40px;padding:16px;box-shadow:var(--shadow);max-width:430px;margin:auto}.screen{border-radius:30px;background:#090d18;overflow:hidden;border:1px solid rgba(255,255,255,.08)}.phone-top{height:48px;display:flex;align-items:center;justify-content:center}.notch{width:110px;height:19px;background:#050711;border-radius:99px}.coach-card{margin:0 15px 15px;padding:18px;border-radius:25px;background:linear-gradient(145deg,rgba(121,255,183,.16),rgba(110,231,255,.08));border:1px solid rgba(121,255,183,.2)}.avatar{width:52px;height:52px;border-radius:18px;background:linear-gradient(135deg,var(--brand),var(--accent));display:grid;place-items:center;font-size:1.5rem}.row{display:flex;align-items:center;gap:12px}.space{justify-content:space-between}.progress-ring{width:118px;height:118px;border-radius:50%;background:conic-gradient(var(--brand) 76%,rgba(255,255,255,.11) 0);display:grid;place-items:center;margin:20px auto}.progress-ring:after{content:"76%";width:82px;height:82px;border-radius:50%;background:#0a0f1e;display:grid;place-items:center;font-weight:1000;font-size:1.3rem}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--border);background:rgba(255,255,255,.06);color:#dce5ff;border-radius:999px;padding:8px 11px;font-weight:800;font-size:.82rem}.sections{padding:20px 0 80px}.section-title{display:flex;align-items:end;justify-content:space-between;margin:34px 0 16px;gap:14px}h2{font-size:clamp(1.7rem,4vw,3.2rem);line-height:1;margin:0;letter-spacing:-.055em}.sub{color:var(--muted);line-height:1.6}.grid{display:grid;gap:16px}.grid.cols-3{grid-template-columns:repeat(3,1fr)}.grid.cols-4{grid-template-columns:repeat(4,1fr)}.card{background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.04));border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:0 12px 42px rgba(0,0,0,.18)}.feature-icon{width:46px;height:46px;border-radius:16px;background:rgba(121,255,183,.1);display:grid;place-items:center;margin-bottom:12px;font-size:1.35rem}.card h3{margin:0 0 8px;font-size:1.1rem}.card p{margin:0;color:var(--muted);line-height:1.55}.app-shell{display:grid;grid-template-columns:360px 1fr;gap:18px;align-items:start}.panel{background:rgba(14,19,36,.82);border:1px solid var(--border);border-radius:28px;box-shadow:var(--shadow);overflow:hidden}.panel-head{padding:19px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0}.panel-head>div{min-width:0}.panel-body{padding:19px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:grid;gap:7px}.field.full{grid-column:1/-1}.field label{color:#d7def4;font-size:.88rem;font-weight:800}.hint{font-size:.8rem;color:var(--muted)}.option-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.option{position:relative}.option input{position:absolute;opacity:0}.option span{display:block;padding:13px;border-radius:16px;border:1px solid var(--border);background:rgba(255,255,255,.045);font-weight:800;color:#dfe6fa;cursor:pointer;min-height:48px}.option input:checked+span{border-color:rgba(121,255,183,.65);box-shadow:0 0 0 4px var(--ring);background:rgba(121,255,183,.1);color:#fff}.tabs{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding-bottom:6px;max-width:100%;scrollbar-width:thin}.tab{white-space:nowrap;flex:0 0 auto;min-width:max-content}.dashboard{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.span-4{grid-column:span 4}.span-5{grid-column:span 5}.span-6{grid-column:span 6}.span-7{grid-column:span 7}.span-8{grid-column:span 8}.span-12{grid-column:span 12}.metric{display:flex;align-items:center;justify-content:space-between;gap:12px}.metric b{font-size:1.7rem;letter-spacing:-.04em}.bar{height:9px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:13px}.fill{height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:inherit}.list{display:grid;gap:10px}.item{padding:13px;border-radius:17px;border:1px solid var(--border);background:rgba(255,255,255,.045);display:flex;justify-content:space-between;gap:12px;align-items:center}.item small{color:var(--muted)}.tag{padding:6px 9px;border-radius:999px;background:rgba(167,139,250,.14);color:#e4dcff;font-weight:900;font-size:.75rem}.table{width:100%;border-collapse:collapse;overflow:hidden}.table th,.table td{text-align:left;padding:12px;border-bottom:1px solid var(--border);font-size:.92rem}.table th{color:#aeb9d6;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em}.canvas-box{height:245px;width:100%}.chat-fab{position:fixed;right:20px;bottom:20px;width:62px;height:62px;border-radius:22px;z-index:60}.chatbox{position:fixed;right:20px;bottom:94px;width:min(390px,calc(100% - 32px));height:560px;max-height:calc(100vh - 120px);background:#0c1222;border:1px solid var(--border);border-radius:28px;box-shadow:var(--shadow);z-index:60;display:flex;flex-direction:column;overflow:hidden}.chat-log{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px}.msg{max-width:86%;padding:12px 14px;border-radius:18px;line-height:1.45}.msg.bot{background:rgba(255,255,255,.07);border-top-left-radius:6px;align-self:flex-start}.msg.user{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#07121a;border-top-right-radius:6px;align-self:flex-end;font-weight:750}.chat-input{display:flex;gap:8px;padding:13px;border-top:1px solid var(--border)}.voice-on{animation:glow 1s infinite alternate}@keyframes glow{to{box-shadow:0 0 0 8px rgba(121,255,183,.14),0 0 34px rgba(121,255,183,.55)}}.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;background:#111a30;border:1px solid var(--border);padding:12px 15px;border-radius:16px;box-shadow:var(--shadow);z-index:99;color:#eaf0ff}.kpi{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:1000}.check{display:flex;align-items:center;gap:8px;color:#dfe6fa;margin:8px 0}.check:before{content:"✓";width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(121,255,183,.14);color:var(--brand);font-weight:1000}.footer{padding:36px 0;border-top:1px solid var(--border);color:var(--muted)}
+
+
+
+
+    .feature-hub{display:grid;gap:16px}.feature-hub .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}.food-list{display:grid;gap:8px;max-height:260px;overflow:auto}.food-row{display:grid;grid-template-columns:1.2fr repeat(4,.7fr) auto;gap:8px;align-items:center;padding:10px;border-radius:14px;background:rgba(255,255,255,.045);border:1px solid var(--border);font-size:.86rem}.badge-card{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid var(--border)}.badge-icon{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(121,255,183,.12);font-size:1.2rem}.theme-dots{display:flex;gap:8px;flex-wrap:wrap}.theme-dot{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer}.report-box{white-space:pre-line;line-height:1.6;background:rgba(255,255,255,.045);border:1px solid var(--border);border-radius:18px;padding:14px;color:#dfe6fa}
+    .timeline-head{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0 18px}.timeline-kpi{border:1px solid var(--border);background:rgba(255,255,255,.045);border-radius:18px;padding:15px}.timeline-kpi b{display:block;font-size:1.55rem;letter-spacing:-.04em}.timeline-chart{display:grid;gap:12px;margin-top:16px}.timeline-row{display:grid;grid-template-columns:160px 1fr 120px;gap:12px;align-items:center}.timeline-track{height:38px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--border);position:relative;overflow:hidden}.timeline-bar{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--brand),var(--brand2),var(--accent));display:flex;align-items:center;padding-left:13px;color:#07121a;font-weight:1000;font-size:.82rem;white-space:nowrap}.timeline-marks{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px;color:var(--muted);font-size:.8rem}.phase-card{border:1px solid var(--border);background:rgba(255,255,255,.045);border-radius:18px;padding:14px}.calendar-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.week-pill{padding:10px;border-radius:14px;background:rgba(255,255,255,.055);border:1px solid var(--border);font-size:.82rem}.week-pill.deload{background:rgba(255,209,102,.1);border-color:rgba(255,209,102,.28);color:#ffe8a3}
+
+    .exercise-video-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}.exercise-video-card{border:1px solid var(--border);background:rgba(255,255,255,.045);border-radius:18px;overflow:hidden}.exercise-video-card .youtube-frame{border-radius:0}.exercise-video-info{padding:12px}.exercise-video-info h4{margin:0 0 6px;font-size:.98rem}.exercise-list-chip{display:inline-flex;margin:4px 5px 0 0;padding:6px 9px;border-radius:999px;background:rgba(121,255,183,.1);border:1px solid rgba(121,255,183,.2);font-size:.76rem;font-weight:900;color:#dfffee}
+    .workout-video-list{display:grid;gap:16px;margin-top:16px}.workout-video-card{display:grid;grid-template-columns:1fr 360px;gap:16px;align-items:stretch;border:1px solid var(--border);background:rgba(255,255,255,.045);border-radius:22px;padding:15px}.youtube-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:18px;background:#050711}.video-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.url-input{font-size:.82rem;padding:9px 10px;border-radius:12px}
+
+
+
+    .maps-layout{display:grid;grid-template-columns:340px 1fr;gap:16px}.map-frame{width:100%;height:520px;border:0;border-radius:22px;background:#0a0f1e;border:1px solid var(--border)}.map-search-card{position:sticky;top:92px}.map-suggestions{display:grid;gap:10px;margin-top:12px}.map-suggestion{padding:12px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px}.map-note{font-size:.82rem;color:var(--muted);line-height:1.5;margin-top:10px}
+    .ai-avatar-big{width:92px;height:92px;border-radius:30px;background:linear-gradient(135deg,var(--brand),var(--brand2),var(--accent));display:grid;place-items:center;font-size:2.6rem;box-shadow:0 0 42px rgba(121,255,183,.25);animation:coachFloat 3.2s ease-in-out infinite}.ai-bubble{position:relative;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:#eaf0ff;line-height:1.55}.ai-bubble:before{content:"";position:absolute;left:-8px;top:24px;border-top:8px solid transparent;border-bottom:8px solid transparent;border-right:8px solid rgba(255,255,255,.1)}@keyframes coachFloat{50%{transform:translateY(-8px)}}
+    .ring-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat-ring{--pct:50;width:118px;height:118px;border-radius:50%;display:grid;place-items:center;margin:auto;background:conic-gradient(var(--brand) calc(var(--pct)*1%),rgba(255,255,255,.09) 0)}.stat-ring-inner{width:84px;height:84px;border-radius:50%;background:#0b1020;display:grid;place-items:center;text-align:center}.stat-ring-inner b{font-size:1.05rem}.stat-ring-inner small{display:block;color:var(--muted);font-size:.68rem}.food-card-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:16px}.food-card-mini{padding:14px;border-radius:18px;background:rgba(255,255,255,.045);border:1px solid var(--border);transition:.2s}.food-card-mini:hover{transform:translateY(-3px);border-color:rgba(121,255,183,.35)}.food-emoji{font-size:2rem;margin-bottom:8px}.calendar-ui{display:grid;grid-template-columns:repeat(7,1fr);gap:9px}.cal-day{min-height:92px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid var(--border);padding:10px;font-size:.82rem}.cal-day.done{border-color:rgba(121,255,183,.36);background:rgba(121,255,183,.08)}.cal-day.rest{border-color:rgba(255,209,102,.28);background:rgba(255,209,102,.08)}.cal-num{font-weight:1000;color:#fff}.compare-wrap{position:relative;height:390px;border-radius:24px;overflow:hidden;border:1px solid var(--border);background:rgba(255,255,255,.045);display:grid;place-items:center}.compare-wrap img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.compare-after{clip-path:inset(0 0 0 50%)}.compare-line{position:absolute;top:0;bottom:0;left:50%;width:3px;background:var(--brand);box-shadow:0 0 20px var(--brand)}.quick-menu{position:fixed;right:22px;bottom:96px;z-index:59;display:grid;gap:9px}.quick-menu .btn{width:48px;height:48px;border-radius:18px;padding:0;display:grid;place-items:center}.quick-menu .btn span{position:absolute;right:56px;background:#111a30;color:#eaf0ff;border:1px solid var(--border);padding:7px 10px;border-radius:12px;opacity:0;transform:translateX(8px);pointer-events:none;white-space:nowrap;transition:.2s}.quick-menu .btn:hover span{opacity:1;transform:none}body.light-mode{--bg:#f4f7fb;--panel:#ffffff;--card:#ffffff;--text:#0f172a;--muted:#526070;--border:rgba(15,23,42,.12)}body.light-mode .screen,body.light-mode .stat-ring-inner{background:#eef3f8}body.neon-mode{--brand:#39ff14;--brand2:#00e5ff;--accent:#ff3df2}
+    .modal{position:fixed;inset:0;background:rgba(0,0,0,.68);backdrop-filter:blur(10px);z-index:120;display:grid;place-items:center;padding:18px}.auth-card{width:min(520px,100%);background:#0c1222;border:1px solid var(--border);border-radius:28px;box-shadow:var(--shadow);overflow:hidden}.auth-tabs{display:flex;gap:8px;margin-top:12px}.auth-tabs button{flex:1}.user-pill{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:#eaf0ff;font-size:.88rem;font-weight:900}.photo-preview{min-height:260px;border-radius:22px;border:1px dashed rgba(121,255,183,.35);background:rgba(121,255,183,.05);display:grid;place-items:center;overflow:hidden}.photo-preview img{width:100%;height:100%;object-fit:cover}.analysis-box{background:rgba(255,255,255,.045);border:1px solid var(--border);border-radius:18px;padding:15px;line-height:1.65;color:#dfe6fa}.admin-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.admin-stat{padding:15px;border-radius:18px;background:rgba(255,255,255,.045);border:1px solid var(--border)}.admin-stat b{font-size:1.6rem}.role-admin{background:rgba(255,209,102,.13);color:#ffe8a3}.role-user{background:rgba(121,255,183,.13);color:#dfffee}
+    .media-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.media-card{border:1px solid var(--border);background:rgba(255,255,255,.045);border-radius:20px;overflow:hidden}.media-thumb{height:170px;background:linear-gradient(135deg,rgba(121,255,183,.14),rgba(110,231,255,.08));display:grid;place-items:center;color:#dbeafe}.media-thumb img,.media-thumb video{width:100%;height:100%;object-fit:cover}.media-info{padding:13px}.upload-zone{border:1px dashed rgba(121,255,183,.42);background:rgba(121,255,183,.055);border-radius:20px;padding:18px;text-align:center}.voice-panel{position:fixed;left:50%;top:92px;transform:translateX(-50%);width:min(520px,calc(100% - 26px));background:#0c1222;border:1px solid var(--border);border-radius:24px;box-shadow:var(--shadow);z-index:80;padding:16px}.voice-status{display:flex;align-items:center;gap:10px;margin-bottom:12px}.wave{display:flex;gap:4px;height:28px;align-items:center}.wave span{width:5px;border-radius:99px;background:var(--brand);height:9px;animation:wave 1s infinite ease-in-out}.wave span:nth-child(2){animation-delay:.12s}.wave span:nth-child(3){animation-delay:.24s}.wave span:nth-child(4){animation-delay:.36s}@keyframes wave{50%{height:26px}}.quick-prompts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    @media(max-width:980px){.maps-layout{grid-template-columns:1fr}.map-search-card{position:static}.map-frame{height:430px}#dashboard .panel-head{align-items:flex-start;flex-direction:column}#dashboard .tabs{width:100%}.hero-grid,.app-shell,.workout-video-card{grid-template-columns:1fr}.navlinks{display:none}.phone{max-width:380px}.grid.cols-3,.grid.cols-4,.media-grid,.timeline-head,.calendar-grid,.feature-hub .two-col,.exercise-video-grid,.admin-stat-grid,.ring-grid,.food-card-grid{grid-template-columns:1fr 1fr}.dashboard{grid-template-columns:1fr}.span-4,.span-5,.span-6,.span-7,.span-8,.span-12{grid-column:span 1}}
+    @media(max-width:620px){.brand-logo-img{width:126px}.logo-premium-badge{display:none}.food-row{grid-template-columns:1fr 1fr}.timeline-row{grid-template-columns:1fr}.timeline-row>small{text-align:left!important}.wrap{width:min(100% - 22px,1180px)}.hero{padding-top:40px}.stats-row,.form-grid,.option-grid,.grid.cols-3,.grid.cols-4,.media-grid,.timeline-head,.calendar-grid,.feature-hub .two-col,.exercise-video-grid,.admin-stat-grid,.ring-grid,.food-card-grid,.calendar-ui{grid-template-columns:1fr}.nav{height:auto;padding:12px 0;align-items:flex-start}.nav-actions{flex-wrap:wrap;justify-content:flex-end}.logo span:last-child{display:none}.panel-head{align-items:flex-start;flex-direction:column}.tabs{width:100%}.btn{padding:11px 13px}.card{padding:16px}.chatbox{right:11px;bottom:84px;width:calc(100% - 22px)}.table{min-width:560px}.table-wrap{overflow:auto}.section-title{display:block}}
+
+
+    .logo{min-width:max-content}.brand-logo-img{width:168px;height:auto;display:block;filter:drop-shadow(0 0 18px rgba(121,255,183,.18));transition:.25s transform,.25s filter}.logo:hover .brand-logo-img{transform:translateY(-1px) scale(1.025);filter:drop-shadow(0 0 28px rgba(121,255,183,.34))}.logo .mark,.logo .wordmark-text{display:none}.logo-premium-badge{font-size:.68rem;font-weight:1000;letter-spacing:.11em;color:#07121a;background:linear-gradient(135deg,#ffd166,#79ffb7);border-radius:999px;padding:5px 8px;margin-left:-20px;margin-top:28px;box-shadow:0 8px 24px rgba(121,255,183,.16)}
+    /* Premium visual upgrade */
+    ::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:#070912}::-webkit-scrollbar-thumb{background:linear-gradient(var(--brand),var(--brand2));border-radius:999px}
+    #bgCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:-2;opacity:.42;pointer-events:none}.aurora{position:fixed;inset:auto;z-index:-1;pointer-events:none;filter:blur(36px);opacity:.55}.aurora.a1{width:330px;height:330px;left:-120px;top:180px;background:radial-gradient(circle,var(--brand),transparent 62%);animation:floatGlow 9s ease-in-out infinite}.aurora.a2{width:420px;height:420px;right:-160px;top:360px;background:radial-gradient(circle,var(--brand2),transparent 65%);animation:floatGlow 12s ease-in-out infinite reverse}.aurora.a3{width:320px;height:320px;left:45%;bottom:-160px;background:radial-gradient(circle,var(--accent),transparent 62%);animation:floatGlow 10s ease-in-out infinite}@keyframes floatGlow{50%{transform:translate(28px,-34px) scale(1.12)}}
+    .preloader{position:fixed;inset:0;z-index:999;background:radial-gradient(circle at 50% 35%,rgba(121,255,183,.18),transparent 30%),#070912;display:grid;place-items:center;transition:.45s opacity,.45s visibility}.preloader.hide-loader{opacity:0;visibility:hidden}.loader-card{text-align:center;padding:28px;border-radius:28px;border:1px solid var(--border);background:rgba(14,19,36,.72);box-shadow:var(--shadow)}.loader-logo{width:78px;height:78px;margin:auto;border-radius:28px;display:grid;place-items:center;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#07121a;font-size:2.1rem;font-weight:1000;animation:pulseLogo 1.3s ease-in-out infinite}.loader-bar{width:220px;height:8px;background:rgba(255,255,255,.08);border-radius:999px;margin-top:18px;overflow:hidden}.loader-bar span{display:block;width:45%;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--brand),var(--brand2));animation:loaderMove 1.1s ease-in-out infinite}@keyframes loaderMove{50%{transform:translateX(125%)}}@keyframes pulseLogo{50%{transform:scale(1.07);box-shadow:0 0 38px rgba(121,255,183,.42)}}
+    .card,.panel,.mini-stat,.phone{position:relative}.card:before,.panel:before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(121,255,183,.35),rgba(110,231,255,.18),rgba(167,139,250,.22));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;opacity:.45}.card:hover,.mini-stat:hover{transform:translateY(-3px);box-shadow:0 22px 60px rgba(0,0,0,.26);border-color:rgba(121,255,183,.22)}.card,.mini-stat{transition:.25s transform,.25s box-shadow,.25s border-color}.btn{position:relative;overflow:hidden}.btn:after{content:"";position:absolute;inset:-60% auto -60% -70%;width:55%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.45),transparent);transform:rotate(22deg);transition:.55s}.btn:hover:after{left:120%}
+    .reveal{opacity:0;transform:translateY(26px);transition:.75s opacity,.75s transform}.reveal.in-view{opacity:1;transform:none}.topbar{box-shadow:0 18px 60px rgba(0,0,0,.18)}.navlinks a{position:relative}.navlinks a:after{content:"";position:absolute;left:12px;right:12px;bottom:5px;height:2px;border-radius:99px;background:linear-gradient(90deg,var(--brand),var(--brand2));transform:scaleX(0);transition:.22s}.navlinks a:hover:after,.navlinks a.active:after{transform:scaleX(1)}
+    .floating-action{position:fixed;left:20px;bottom:20px;z-index:58;width:50px;height:50px;border-radius:18px;background:rgba(255,255,255,.08);border:1px solid var(--border);color:var(--text);display:grid;place-items:center;cursor:pointer;box-shadow:var(--shadow);backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:.25s}.floating-action.show{opacity:1;pointer-events:auto}.floating-action:hover{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#07121a;transform:translateY(-2px)}
+    .premium-ribbon{position:absolute;right:14px;top:14px;padding:6px 10px;border-radius:999px;background:rgba(121,255,183,.12);border:1px solid rgba(121,255,183,.25);color:#dfffee;font-size:.72rem;font-weight:1000;letter-spacing:.08em}.typing-dots{display:inline-flex;gap:4px}.typing-dots span{width:6px;height:6px;border-radius:50%;background:var(--brand);animation:dot 1s infinite}.typing-dots span:nth-child(2){animation-delay:.15s}.typing-dots span:nth-child(3){animation-delay:.3s}@keyframes dot{50%{transform:translateY(-5px);opacity:.45}}
+
+  </style>
+</head>
+<body>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <div class="aurora a1"></div><div class="aurora a2"></div><div class="aurora a3"></div>
+  <div class="preloader" id="preloader"><div class="loader-card"><div class="loader-logo">⚡</div><h3 style="margin:14px 0 4px">Loading FitForge AI</h3><p class="sub">Preparing your premium fitness coach...</p><div class="loader-bar"><span></span></div></div></div>
+
+  <header class="topbar">
+    <div class="wrap nav">
+      <a href="#home" class="logo" aria-label="FitForge AI Home"><img src="assets/fitforge-logo.svg" class="brand-logo-img" alt="FitForge AI logo"><span class="logo-premium-badge">PRO</span></a><span class="chip" title="This project is configured for free local/demo use">FREE MODE</span>
+      <nav class="navlinks" aria-label="Main">
+        <a href="#features">Features</a><a href="#coach">AI Coach</a><a href="#dashboard">Dashboard</a><a href="#stories">Stories</a><a href="#premium">Premium</a>
+      </nav>
+      <div class="nav-actions">
+        <select id="language" class="select" aria-label="Choose language" style="width:150px">
+          <option value="en">English</option><option value="hi">हिन्दी</option><option value="pa">ਪੰਜਾਬੀ</option>
+        </select>
+        <button class="btn small secondary" id="voiceBtn" title="Voice command">🎙️ <span data-i18n="voice">Voice</span></button>
+        <span id="userBadge" class="user-pill hide"></span><button class="btn small secondary" id="loginOpenBtn">Login</button><a class="btn small" href="#coach" data-i18n="start">Start Plan</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="badge"><span class="pulse"></span><span data-i18n="badge">24/7 AI Personal Trainer & Nutrition Coach</span></span>
+          <h1><span data-i18n="headline1">Build your</span><br><span class="gradient" data-i18n="headline2">smart fitness roadmap.</span></h1>
+          <p class="lead" data-i18n="lead">Enter your body metrics, training location, food preference and goal. FitForge AI creates a complete workout, diet, recovery and progress tracking plan.</p>
+          <div class="hero-actions">
+            <a href="#coach" class="btn" data-i18n="generate">Generate My Plan</a>
+            <button class="btn secondary" onclick="openChat()" data-i18n="askCoach">Ask AI Coach</button>
+          </div>
+          <div class="stats-row">
+            <div class="mini-stat"><b>9+</b><span data-i18n="goals">Fitness goals</span></div>
+            <div class="mini-stat"><b>3</b><span data-i18n="locations">Training locations</span></div>
+            <div class="mini-stat"><b>∞</b><span data-i18n="swaps">Meal & workout swaps</span></div>
+          </div>
+        </div>
+        <div class="phone" aria-label="App preview">
+          <div class="screen">
+            <div class="phone-top"><div class="notch"></div></div>
+            <div class="coach-card">
+              <div class="row space"><div class="row"><div class="avatar">🤖</div><div><b>AI Coach Aria</b><br><small class="sub">Today: Push + Protein Focus</small></div></div><span class="tag">LIVE</span></div>
+              <div class="progress-ring"></div>
+              <div class="chips"><span class="chip">Bench 4×8</span><span class="chip">2200 kcal</span><span class="chip">160g protein</span><span class="chip">3.2L water</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="sections">
+      <div class="wrap">
+        <div class="section-title"><div><h2 data-i18n="featuresTitle">Everything your coach would track.</h2><p class="sub" data-i18n="featuresSub">Workout generation, diet macros, reminders, recovery and analytics in one mobile-first experience.</p></div></div>
+        <div class="grid cols-4">
+          <article class="card"><div class="feature-icon">🏋️</div><h3>AI Workout Generator</h3><p>Gym, home gym or bodyweight plans with sets, reps, rest and overload.</p></article>
+          <article class="card"><div class="feature-icon">🥗</div><h3>AI Diet Generator</h3><p>Calories, protein, carbs, fats and culturally relevant meals.</p></article>
+          <article class="card"><div class="feature-icon">📈</div><h3>Progress Analytics</h3><p>Weight, measurements, body fat, photos and goal completion.</p></article>
+          <article class="card"><div class="feature-icon">🗣️</div><h3>Voice + Languages</h3><p>Commands and UI support for English, Hindi and Punjabi.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="coach" class="sections">
+      <div class="wrap app-shell">
+        <aside class="panel">
+          <div class="panel-head"><div><b data-i18n="onboarding">User Onboarding</b><div class="hint" data-i18n="onboardingHint">Complete details to generate a personalized roadmap.</div></div><button class="btn small secondary" id="sampleBtn">Sample</button></div>
+          <form class="panel-body" id="coachForm">
+            <div class="form-grid">
+              <div class="field"><label>Name</label><input class="input" id="name" placeholder="Aman" required></div>
+              <div class="field"><label>Age</label><input class="input" id="age" type="number" min="13" max="90" value="25" required></div>
+              <div class="field"><label>Gender</label><select class="select" id="gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+              <div class="field"><label>Activity Level</label><select class="select" id="activity"><option>Sedentary</option><option selected>Moderate</option><option>Active</option><option>Athlete</option></select></div>
+              <div class="field"><label>Height (cm)</label><input class="input" id="height" type="number" value="175" required></div>
+              <div class="field"><label>Weight (kg)</label><input class="input" id="weight" type="number" value="72" required></div>
+              <div class="field"><label>Body Fat % <span class="hint">optional</span></label><input class="input" id="bodyFat" type="number" placeholder="18"></div>
+              <div class="field"><label>Budget</label><select class="select" id="budget"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
+              <div class="field"><label>Session Length</label><select class="select" id="session"><option>30 minutes</option><option selected>45 minutes</option><option>60 minutes</option><option>75 minutes</option></select></div>
+              <div class="field"><label>Workout Time</label><select class="select" id="timePref"><option>Morning</option><option selected>Evening</option><option>Night</option><option>Flexible</option></select></div>
+              <div class="field full"><label>Injury / Limitation <span class="hint">optional</span></label><input class="input" id="injury" placeholder="e.g. knee pain, lower back, shoulder"></div>
+              <div class="field full"><label>Experience Level</label><div class="option-grid"><label class="option"><input type="radio" name="experience" value="Beginner" checked><span>Beginner</span></label><label class="option"><input type="radio" name="experience" value="Intermediate"><span>Intermediate</span></label><label class="option"><input type="radio" name="experience" value="Advanced"><span>Advanced</span></label></div></div>
+              <div class="field full"><label>Goal Selection</label><select class="select" id="goal"><option>Bulking (Muscle Gain)</option><option>Cutting (Fat Loss)</option><option>Weight Loss</option><option>Weight Gain</option><option>Body Recomposition</option><option>Strength Building</option><option>Endurance Training</option><option>Athletic Performance</option><option>General Fitness</option><option>Home Workout Transformation</option></select></div>
+              <div class="field full"><label>Where do you train?</label><div class="option-grid"><label class="option"><input type="radio" name="location" value="Commercial Gym" checked><span>Commercial Gym</span></label><label class="option"><input type="radio" name="location" value="Home Gym"><span>Home Gym</span></label><label class="option"><input type="radio" name="location" value="No Equipment at Home"><span>No Equipment</span></label></div></div>
+              <div class="field full"><label>Food Preference</label><select class="select" id="food"><option>Indian Diet</option><option>Pakistani Diet</option><option>Vegetarian</option><option>Non-Vegetarian</option><option>Vegan</option><option>Western Diet</option></select></div>
+              <div class="field full"><label>Available Equipment <span class="hint">for home gym</span></label><div class="chips" id="equipChips"><label class="chip"><input type="checkbox" value="Dumbbells" checked> Dumbbells</label><label class="chip"><input type="checkbox" value="Resistance Bands" checked> Bands</label><label class="chip"><input type="checkbox" value="Pull-Up Bar"> Pull-Up Bar</label><label class="chip"><input type="checkbox" value="Bench"> Bench</label><label class="chip"><input type="checkbox" value="Kettlebell"> Kettlebell</label><label class="chip"><input type="checkbox" value="Yoga Mat"> Yoga Mat</label></div></div>
+            </div>
+            <button class="btn" style="width:100%;margin-top:16px" type="submit" data-i18n="generatePlan">Generate AI Fitness Plan</button>
+          </form>
+        </aside>
+
+        <section class="panel" id="dashboard">
+          <div class="panel-head">
+            <div><b data-i18n="dashboardTitle">Personal Dashboard</b><div class="hint" id="dashboardSub">Your personalized plan appears here.</div></div>
+            <div class="tabs"><button class="btn small secondary tab" data-tab="overview">Overview</button><button class="btn small secondary tab" data-tab="workout">Workout</button><button class="btn small secondary tab" data-tab="diet">Diet</button><button class="btn small secondary tab" data-tab="progress">Progress</button><button class="btn small secondary tab" data-tab="timeline">Training Chart</button><button class="btn small secondary tab" data-tab="calendar">Calendar</button><button class="btn small secondary tab" data-tab="media">Photos/Videos</button><button class="btn small secondary tab" data-tab="photoCoach">Photo Coach</button><button class="btn small secondary tab" data-tab="nearbyGyms">Nearby Gyms</button><button class="btn small secondary tab" data-tab="moreFeatures">More Features</button><button class="btn small secondary tab hide" id="adminTabBtn" data-tab="adminPanel">Admin Panel</button></div>
+          </div>
+          <div class="panel-body">
+            <div id="overview" class="tabView dashboard"></div>
+            <div id="workout" class="tabView hide"></div>
+            <div id="diet" class="tabView hide"></div>
+            <div id="progress" class="tabView hide"></div>
+            <div id="timeline" class="tabView hide"></div>
+            <div id="calendar" class="tabView hide"></div>
+            <div id="media" class="tabView hide"></div>
+            <div id="photoCoach" class="tabView hide"></div>
+            <div id="nearbyGyms" class="tabView hide"></div>
+            <div id="moreFeatures" class="tabView hide"></div>
+            <div id="adminPanel" class="tabView hide"></div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+
+    <section class="sections" id="stories">
+      <div class="wrap">
+        <div class="section-title"><div><h2>Transformation Stories</h2><p class="sub">Sample success cards make the platform feel trustworthy and premium.</p></div></div>
+        <div class="grid cols-3">
+          <article class="card"><span class="premium-ribbon">12 WEEKS</span><div class="feature-icon">🔥</div><h3>Fat Loss Starter</h3><p>Lost 8kg with strength training, steps, high-protein meals and weekly check-ins.</p></article>
+          <article class="card"><span class="premium-ribbon">24 WEEKS</span><div class="feature-icon">💪</div><h3>Lean Bulk Progress</h3><p>Gained muscle with progressive overload, calorie surplus and consistent protein.</p></article>
+          <article class="card"><span class="premium-ribbon">16 WEEKS</span><div class="feature-icon">⚡</div><h3>Strength Builder</h3><p>Improved squat, bench and deadlift using planned phases and deload weeks.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section id="premium" class="sections">
+      <div class="wrap">
+        <div class="section-title"><div><h2>Premium AI Coach Features</h2><p class="sub">Designed to feel like a trainer and nutritionist available 24/7.</p></div></div>
+        <div class="grid cols-3">
+          <article class="card"><h3>🤖 AI Chat Coach</h3><p>Ask for form tips, meal swaps, motivation or workout adjustments anytime.</p><div class="check">Custom meal swaps</div><div class="check">Custom workout adjustments</div></article>
+          <article class="card"><h3>📅 Weekly Check-ins</h3><p>AI reviews your weight, sleep, steps and workout compliance to update plan.</p><div class="check">Personalized feedback</div><div class="check">Goal completion forecast</div></article>
+          <article class="card"><h3>🔔 Smart Reminders</h3><p>Daily motivation, workout reminders, meal reminders, water and sleep tracking.</p><div class="check">Recovery score</div><div class="check">Step counter insights</div></article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+  <button class="floating-action" id="backTop" title="Back to top">↑</button>
+  <div class="modal hide" id="authModal">
+    <div class="auth-card">
+      <div class="panel-head"><div><b id="authTitle">Login to FitForge AI</b><div class="hint">Demo accounts: admin@fitforge.ai / admin123 or user@fitforge.ai / user123</div></div><button class="btn small secondary" onclick="closeAuth()">✕</button></div>
+      <div class="panel-body">
+        <div class="auth-tabs"><button class="btn small" id="loginModeBtn" onclick="setAuthMode('login')">Login</button><button class="btn small secondary" id="signupModeBtn" onclick="setAuthMode('signup')">Create Account</button></div>
+        <div class="form-grid" style="margin-top:14px">
+          <div class="field" id="authNameWrap"><label>Name</label><input class="input" id="authName" placeholder="Your name"></div>
+          <div class="field"><label>Email</label><input class="input" id="authEmail" type="email" placeholder="you@example.com"></div>
+          <div class="field"><label>Password</label><input class="input" id="authPassword" type="password" placeholder="Password"></div>
+          <div class="field" id="authRoleWrap"><label>Account Type</label><select class="select" id="authRole"><option value="user">User Account</option><option value="admin">Admin Account</option></select></div>
+        </div>
+        <button class="btn" style="width:100%;margin-top:14px" onclick="submitAuth()" id="authSubmitBtn">Login</button>
+        <button class="btn secondary" style="width:100%;margin-top:10px" onclick="demoLogin('admin')">Quick Admin Demo</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="quick-menu" aria-label="Quick actions">
+    <button class="btn secondary" onclick="document.querySelector('[data-tab=diet]').click();location.hash='dashboard'">🍽️<span>Log Meal</span></button>
+    <button class="btn secondary" onclick="document.querySelector('[data-tab=moreFeatures]').click();location.hash='dashboard'">🏋️<span>Log Workout</span></button>
+    <button class="btn secondary" onclick="addWater()">💧<span>+250ml Water</span></button>
+    <button class="btn secondary" onclick="openChat()">🤖<span>Ask Coach</span></button>
+    <button class="btn secondary" onclick="document.querySelector('[data-tab=media]').click();location.hash='dashboard'">📸<span>Upload Photo</span></button>
+  </div>
+  <button class="btn chat-fab" onclick="openChat()" aria-label="Open AI chat">💬</button>
+  <div class="chatbox hide" id="chatbox">
+    <div class="panel-head"><div class="row"><div class="avatar">🤖</div><div><b>AI Coach Aria</b><div class="hint">Workout • Diet • Motivation</div></div></div><button class="btn small secondary" onclick="closeChat()">✕</button></div>
+    <div class="chat-log" id="chatLog"><div class="msg bot">Hi! Tell me your goal or ask for a meal/workout swap. You can also use voice: “generate plan”, “show diet”, “water reminder”.</div></div>
+    <div class="chat-input"><input class="input" id="chatInput" placeholder="Ask your coach..."><button class="btn small" id="sendChat">Send</button></div>
+  </div>
+
+  <div class="voice-panel hide" id="voicePanel">
+    <div class="voice-status"><div class="wave"><span></span><span></span><span></span><span></span></div><div><b id="voiceTitle">Listening...</b><div class="hint" id="voiceText">Say: generate plan, show diet, show workout, open chat, water reminder</div></div></div>
+    <div class="quick-prompts"><button class="btn small secondary" onclick="handleVoice('generate plan')">Generate plan</button><button class="btn small secondary" onclick="handleVoice('show diet')">Show diet</button><button class="btn small secondary" onclick="handleVoice('show workout')">Show workout</button><button class="btn small secondary" onclick="handleVoice('open chat')">Open chat</button></div>
+    <div class="row" style="margin-top:12px"><input class="input" id="voiceFallback" placeholder="Type voice command if mic is blocked"><button class="btn small" onclick="handleVoice(document.getElementById('voiceFallback').value);document.getElementById('voicePanel').classList.add('hide')">Run</button><button class="btn small secondary" onclick="document.getElementById('voicePanel').classList.add('hide')">Close</button></div>
+  </div>
+  <div id="toast" class="toast hide"></div>
+
+  <footer class="footer"><div class="wrap row space"><span>© 2026 FitForge AI. Prototype frontend with local AI recommendation engine.</span><span>Built for mobile-first performance.</span></div></footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const t={
+ en:{voice:'Voice',start:'Start Plan',badge:'24/7 AI Personal Trainer & Nutrition Coach',headline1:'Build your',headline2:'smart fitness roadmap.',lead:'Enter your body metrics, training location, food preference and goal. FitForge AI creates a complete workout, diet, recovery and progress tracking plan.',generate:'Generate My Plan',askCoach:'Ask AI Coach',goals:'Fitness goals',locations:'Training locations',swaps:'Meal & workout swaps',featuresTitle:'Everything your coach would track.',featuresSub:'Workout generation, diet macros, reminders, recovery and analytics in one mobile-first experience.',onboarding:'User Onboarding',onboardingHint:'Complete details to generate a personalized roadmap.',generatePlan:'Generate AI Fitness Plan',dashboardTitle:'Personal Dashboard'},
+ hi:{voice:'आवाज़',start:'प्लान शुरू करें',badge:'24/7 AI पर्सनल ट्रेनर और न्यूट्रिशन कोच',headline1:'अपना',headline2:'स्मार्ट फिटनेस रोडमैप बनाएं।',lead:'अपनी बॉडी मेट्रिक्स, ट्रेनिंग लोकेशन, भोजन पसंद और लक्ष्य डालें। FitForge AI workout, diet, recovery और progress plan बनाता है।',generate:'मेरा प्लान बनाएं',askCoach:'AI कोच से पूछें',goals:'फिटनेस लक्ष्य',locations:'ट्रेनिंग स्थान',swaps:'मील और वर्कआउट स्वैप',featuresTitle:'आपका कोच जो ट्रैक करेगा सब कुछ।',featuresSub:'Workout generation, diet macros, reminders, recovery और analytics एक जगह।',onboarding:'यूज़र ऑनबोर्डिंग',onboardingHint:'Personalized roadmap के लिए details भरें।',generatePlan:'AI फिटनेस प्लान बनाएं',dashboardTitle:'पर्सनल डैशबोर्ड'},
+ pa:{voice:'ਆਵਾਜ਼',start:'ਪਲਾਨ ਸ਼ੁਰੂ ਕਰੋ',badge:'24/7 AI ਪਰਸਨਲ ਟ੍ਰੇਨਰ ਅਤੇ ਨਿਊਟ੍ਰਿਸ਼ਨ ਕੋਚ',headline1:'ਆਪਣਾ',headline2:'ਸਮਾਰਟ ਫਿਟਨੈੱਸ ਰੋਡਮੈਪ ਬਣਾਓ।',lead:'ਆਪਣੀ ਜਾਣਕਾਰੀ, ਟ੍ਰੇਨਿੰਗ ਸਥਾਨ, ਖਾਣੇ ਦੀ ਪਸੰਦ ਅਤੇ ਟੀਚਾ ਦਾਖਲ ਕਰੋ। FitForge AI workout, diet, recovery ਅਤੇ progress plan ਬਣਾਉਂਦਾ ਹੈ।',generate:'ਮੇਰਾ ਪਲਾਨ ਬਣਾਓ',askCoach:'AI ਕੋਚ ਨੂੰ ਪੁੱਛੋ',goals:'ਫਿਟਨੈੱਸ ਟੀਚੇ',locations:'ਟ੍ਰੇਨਿੰਗ ਥਾਵਾਂ',swaps:'ਮੀਲ ਅਤੇ ਵਰਕਆਉਟ ਸਵੈਪ',featuresTitle:'ਹਰ ਚੀਜ਼ ਜੋ ਤੁਹਾਡਾ ਕੋਚ ਟ੍ਰੈਕ ਕਰੇਗਾ।',featuresSub:'Workout generation, diet macros, reminders, recovery ਅਤੇ analytics ਇਕ ਜਗ੍ਹਾ।',onboarding:'ਯੂਜ਼ਰ ਆਨਬੋਰਡਿੰਗ',onboardingHint:'Personalized roadmap ਲਈ details ਭਰੋ।',generatePlan:'AI ਫਿਟਨੈੱਸ ਪਲਾਨ ਬਣਾਓ',dashboardTitle:'ਪਰਸਨਲ ਡੈਸ਼ਬੋਰਡ'}
+};
+const DEFAULT_YOUTUBE_VIDEOS={
+  squat:'https://www.youtube.com/watch?v=aclHkVaku9U',
+  bench:'https://www.youtube.com/watch?v=rT7DgCr-3pg',
+  deadlift:'https://www.youtube.com/watch?v=ytGaGIn3SjE',
+  overhead:'https://www.youtube.com/watch?v=qEwKCR5JCog',
+  row:'https://www.youtube.com/watch?v=roCP6wCXPqo',
+  pushup:'https://www.youtube.com/watch?v=IODxDxX7oi4',
+  pullup:'https://www.youtube.com/watch?v=eGo4IYlbE5g',
+  lunge:'https://www.youtube.com/watch?v=QOVaHwm-Q6U',
+  plank:'https://www.youtube.com/watch?v=pSHjTRCQxIw',
+  burpee:'https://www.youtube.com/watch?v=TU8QYVW0gDU',
+  mountain:'https://www.youtube.com/watch?v=nmwgirgXLYM',
+  dumbbell:'https://www.youtube.com/watch?v=roCP6wCXPqo',
+  band:'https://www.youtube.com/watch?v=GMMsCZ-fynI',
+  incline_db_press:'https://www.youtube.com/watch?v=8iPEnn-ltC8',
+  cable_fly:'https://www.youtube.com/watch?v=Iwe6AmxVf7o',
+  triceps_pushdown:'https://www.youtube.com/watch?v=2-LAMcpzODU',
+  lat_pulldown:'https://www.youtube.com/watch?v=CAwf7n6Luuc',
+  seated_row:'https://www.youtube.com/watch?v=GZbfZ033f74',
+  biceps_curl:'https://www.youtube.com/watch?v=ykJmrZ5v0Oo',
+  leg_press:'https://www.youtube.com/watch?v=IZxyjW7MPJQ',
+  calf_raise:'https://www.youtube.com/watch?v=gwLzBJYoWlI',
+  lateral_raise:'https://www.youtube.com/watch?v=3VcKaXpzqRo',
+  face_pull:'https://www.youtube.com/watch?v=rep-qVOkqgk',
+  goblet_squat:'https://www.youtube.com/watch?v=MeIiIdhvXT4',
+  glute_bridge:'https://www.youtube.com/watch?v=wPM8icPu6H8',
+  pike_pushup:'https://www.youtube.com/watch?v=sposDXWEB0A',
+  wall_sit:'https://www.youtube.com/watch?v=-cdph8hv0O0',
+  jump_squat:'https://www.youtube.com/watch?v=CVaEhXotL7M',
+  farmer_carry:'https://www.youtube.com/watch?v=Fkzk_RqlYig',
+  fullbody:'https://www.youtube.com/watch?v=ml6cT4AZdqI'
+};
+let videoStore=JSON.parse(localStorage.getItem('fitforge-youtube-videos')||'null')||DEFAULT_YOUTUBE_VIDEOS;
+const FOOD_DB=[
+ ['Eggs',155,13,1,11,'100g'],['Paneer',265,18,6,20,'100g'],['Chicken Breast',165,31,0,4,'100g'],['Rice Cooked',130,2.7,28,0.3,'100g'],['Roti',120,3.5,22,3,'1 medium'],['Dal',116,9,20,0.4,'100g'],['Soy Chunks',345,52,33,0.5,'100g dry'],['Milk',60,3.2,5,3.3,'100ml'],['Greek Yogurt',59,10,3.6,0.4,'100g'],['Banana',89,1.1,23,0.3,'100g'],['Oats',389,17,66,7,'100g'],['Peanut Butter',588,25,20,50,'100g'],['Tofu',76,8,2,4.8,'100g'],['Lentils',116,9,20,0.4,'100g'],['Fish',206,22,0,12,'100g']
+];
+const APP_VERSION='goal-specific-v4';
+let state=JSON.parse(localStorage.getItem('fitforge-state')||'null');
+if(state && state.planVersion!==APP_VERSION){localStorage.removeItem('fitforge-state');state=null;}
+let backendOnline=false;
+let currentUser=JSON.parse(localStorage.getItem('fitforge-current-user')||'null');
+let authMode='login';
+function save(){if(state)state.planVersion=APP_VERSION;localStorage.setItem('fitforge-state',JSON.stringify(state));}
+function toast(msg){$('#toast').textContent=msg;$('#toast').classList.remove('hide');setTimeout(()=>$('#toast').classList.add('hide'),2600)}
+function openAuth(){setAuthMode('login');$('#authModal').classList.remove('hide')}
+function closeAuth(){$('#authModal').classList.add('hide')}
+function setAuthMode(mode){authMode=mode;$('#authTitle').textContent=mode==='login'?'Login to FitForge AI':'Create FitForge AI Account';$('#authSubmitBtn').textContent=mode==='login'?'Login':'Create Account';$('#authNameWrap').classList.toggle('hide',mode==='login');$('#authRoleWrap').classList.toggle('hide',mode==='login');$('#loginModeBtn').className=mode==='login'?'btn small':'btn small secondary';$('#signupModeBtn').className=mode==='signup'?'btn small':'btn small secondary'}
+function updateUserUI(){let b=$('#userBadge');if(currentUser){b.classList.remove('hide');b.innerHTML=`${currentUser.role==='admin'?'👑':'👤'} ${escapeHTML(currentUser.name||currentUser.email)} <button class="btn small danger" onclick="logout()" style="margin-left:4px">Logout</button>`;$('#loginOpenBtn').classList.add('hide');$('#adminTabBtn')?.classList.toggle('hide',currentUser.role!=='admin')}else{b.classList.add('hide');$('#loginOpenBtn').classList.remove('hide');$('#adminTabBtn')?.classList.add('hide')}}
+async function submitAuth(){let payload={email:$('#authEmail').value.trim(),password:$('#authPassword').value,name:$('#authName').value.trim(),role:$('#authRole').value};if(!payload.email||!payload.password)return toast('Enter email and password');let path=authMode==='login'?'/api/login':'/api/signup';let res=await apiRequest(path,payload);if(!res||!res.ok){if(!backendOnline){return localAuth(payload)}return toast(res?.error||'Authentication failed')}currentUser=res.user;localStorage.setItem('fitforge-current-user',JSON.stringify(currentUser));closeAuth();updateUserUI();render();toast('Welcome '+currentUser.name)}
+function localAuth(payload){let users=JSON.parse(localStorage.getItem('fitforge-local-users')||'[]');if(!users.length)users=[{name:'Admin',email:'admin@fitforge.ai',password:'admin123',role:'admin'},{name:'Demo User',email:'user@fitforge.ai',password:'user123',role:'user'}];if(authMode==='signup'){if(users.some(u=>u.email===payload.email))return toast('Account already exists');users.push({name:payload.name||payload.email,email:payload.email,password:payload.password,role:payload.role||'user'});localStorage.setItem('fitforge-local-users',JSON.stringify(users));toast('Account created, now login');setAuthMode('login');return}let u=users.find(x=>x.email===payload.email&&x.password===payload.password);if(!u)return toast('Invalid login');currentUser={name:u.name,email:u.email,role:u.role};localStorage.setItem('fitforge-current-user',JSON.stringify(currentUser));closeAuth();updateUserUI();render();toast('Logged in locally')}
+function demoLogin(role='admin'){currentUser=role==='admin'?{name:'Admin',email:'admin@fitforge.ai',role:'admin'}:{name:'Demo User',email:'user@fitforge.ai',role:'user'};localStorage.setItem('fitforge-current-user',JSON.stringify(currentUser));closeAuth();updateUserUI();render();toast('Demo '+role+' logged in')}
+function logout(){currentUser=null;localStorage.removeItem('fitforge-current-user');updateUserUI();render();toast('Logged out')}
+
+function getForm(){return {name:$('#name').value||'Athlete',age:+$('#age').value,gender:$('#gender').value,activity:$('#activity').value,height:+$('#height').value,weight:+$('#weight').value,bodyFat:+$('#bodyFat').value||null,budget:$('#budget').value,session:$('#session').value,timePref:$('#timePref').value,injury:$('#injury').value.trim(),experience:$('input[name="experience"]:checked').value,goal:$('#goal').value,location:$('input[name="location"]:checked').value,food:$('#food').value,equipment:$$('#equipChips input:checked').map(x=>x.value)}}
+function bmr(u){return Math.round((10*u.weight)+(6.25*u.height)-(5*u.age)+(u.gender==='Female'?-161:5));}
+function multiplier(a){return {Sedentary:1.2,Moderate:1.55,Active:1.75,Athlete:1.95}[a]||1.55}
+function macros(u){let maintenance=bmr(u)*multiplier(u.activity);let delta=0;if(/Bulking|Weight Gain/.test(u.goal))delta=350;if(/Cutting|Weight Loss/.test(u.goal))delta=-450;if(/Recomposition/.test(u.goal))delta=-100;if(/Endurance|Athletic/.test(u.goal))delta=150;let calories=Math.max(1300,Math.round(maintenance+delta));let protein=Math.round(u.weight*(/Bulking|Strength|Recomposition|Cutting|Weight Loss/.test(u.goal)?2.0:1.6));let fat=Math.round((calories*.25)/9);let carbs=Math.round((calories-(protein*4)-(fat*9))/4);return {maintenance:Math.round(maintenance),calories,protein,fat,carbs};}
+function workoutFor(u){
+ let ex=u.experience, loc=u.location, goal=u.goal, rest=/Strength/.test(goal)?'2-3 min':/Endurance|Weight Loss|Cutting/.test(goal)?'30-60 sec':'60-90 sec';
+ let days=[];
+ const beginnerNote=ex==='Beginner'?' Keep load light, learn form and stop 2 reps before failure.':'';
+ if(loc==='Commercial Gym'){
+  if(/Bulking|Weight Gain/.test(goal)) days=[['Chest + Triceps Hypertrophy','Bench Press 4×6-8, Incline DB Press 3×8-12, Cable Fly 3×12-15, Triceps Pushdown 3×10-15'],['Back + Biceps Thickness','Lat Pulldown 4×8-12, Seated Row 4×8-12, One-arm DB Row 3×10, Biceps Curl 3×10-15'],['Legs Muscle Gain','Squat 4×6-10, Leg Press 3×10-15, Romanian Deadlift 3×8-12, Lunges 2×12, Calf Raise 4×12-20'],['Shoulders + Arms','Overhead Press 4×6-10, Lateral Raise 4×12-20, Face Pull 3×15, Curls 3×12, Triceps Extension 3×12'],['Full Body Pump','Incline Press 3×10, Row 3×10, Leg Press 3×12, Lateral Raise 3×15, Plank 3×45 sec']];
+  else if(/Cutting|Weight Loss/.test(goal)) days=[['Upper Strength Retention','Bench Press 3×5-8, Row 3×8-10, Lat Pulldown 3×10, Lateral Raise 3×15, 15 min incline walk'],['Lower + Conditioning','Squat 3×6-8, Romanian Deadlift 3×8, Lunges 3×12, Calf Raise 3×15, Bike intervals 10 min'],['Metabolic Full Body','Leg Press 3×12, DB Press 3×12, Seated Row 3×12, Kettlebell Swing 4×15, Plank 3×60 sec'],['Push/Pull Circuit','Push-ups 4×AMRAP, Cable Row 4×12, Face Pull 3×15, Triceps Pushdown 3×15, Biceps Curl 3×15'],['Cardio + Core','Treadmill 30 min zone 2, Mountain Climbers 4×30 sec, Hanging Knee Raise 3×12, Side Plank 3×30 sec']];
+  else if(/Strength/.test(goal)) days=[['Squat Strength','Back Squat 5×3-5, Pause Squat 3×3, Leg Press 3×8, Plank 3×60 sec'],['Bench Strength','Bench Press 5×3-5, Incline DB Press 3×8, Row 4×8, Triceps Pushdown 3×12'],['Deadlift Strength','Deadlift 4×3-5, Romanian Deadlift 3×6, Lat Pulldown 4×8, Farmer Carry 4×30m'],['Overhead Press Strength','Overhead Press 5×3-5, Pull-ups 4×AMRAP, Lateral Raise 3×15, Face Pull 3×15'],['Technique + Speed','Speed Squat 6×2, Speed Bench 6×2, Core, Mobility']];
+  else if(/Endurance/.test(goal)) days=[['Full Body Endurance','Goblet Squat 3×15, Push-ups 3×AMRAP, Row 3×15, Plank 3×60 sec, Zone 2 cardio 25 min'],['Intervals','Bike/Run intervals 8×1 min hard, 1 min easy, Mobility 15 min'],['Lower Endurance','Leg Press 4×15, Lunges 3×15, Step-ups 3×12, Calves 4×20'],['Upper Endurance','DB Press 3×15, Lat Pulldown 3×15, Lateral Raise 3×20, Battle Rope 8 rounds'],['Long Cardio + Core','Zone 2 cardio 40-60 min, Dead Bug, Side Plank, Stretching']];
+  else if(/Athletic/.test(goal)) days=[['Power + Speed','Box Jump 5×3, Squat 4×5, Bench Press 4×5, Sled Push 6 rounds'],['Agility + Upper','Agility ladder 15 min, Pull-ups 4×AMRAP, Overhead Press 4×6, Medicine Ball Slam 5×5'],['Lower Power','Deadlift 4×4, Jump Squat 4×5, Lunges 3×10, Farmer Carry 4×30m'],['Conditioning','Shuttle Runs 10 rounds, Kettlebell Swing 4×15, Burpees 4×10, Core'],['Mobility + Recovery','Zone 2 25 min, hips/ankles/shoulders mobility, light core']];
+  else days=[['Full Body A','Squat 3×8, Bench Press 3×8, Row 3×10, Plank 3×45 sec'],['Cardio + Mobility','Incline Walk 25 min, Stretching, Dead Bug, Side Plank'],['Full Body B','Deadlift 3×5, Overhead Press 3×8, Lat Pulldown 3×10, Lunges 2×12'],['Upper/Lower Mix','Leg Press 3×12, DB Press 3×10, Seated Row 3×12, Lateral Raise 3×15'],['Conditioning','Bike 20 min, Burpees 3×10, Mountain Climbers 3×30 sec']];
+ } else if(loc==='Home Gym'){
+  const eq=u.equipment.join(', ')||'Dumbbells';
+  if(/Bulking|Weight Gain/.test(goal)) days=[['DB Upper Hypertrophy',`DB Press 4×8-12, DB Row 4×10, DB Shoulder Press 3×10, Band Pull Apart 3×20 (${eq})`],['DB Lower Hypertrophy','Goblet Squat 4×10-15, DB RDL 4×8-12, Bulgarian Split Squat 3×10, Calf Raise 4×15'],['Pull + Arms','Pull-ups/Band Rows 4×AMRAP, DB Curl 3×12, Band Face Pull 3×15, Plank 3×60 sec'],['Push Volume','Push-ups 4×AMRAP, DB Floor Press 3×12, Lateral Raise 4×15, Triceps Band 3×15'],['Full Body Pump','DB Thrusters 4×10, DB Row 4×10, Lunges 3×12, Farmer Carry 4 rounds']];
+  else if(/Cutting|Weight Loss/.test(goal)) days=[['Home HIIT A','DB Thrusters 4×12, Mountain Climbers 4×30 sec, Push-ups 4×AMRAP, Plank 3×60 sec'],['Lower Burn','Goblet Squat 4×15, Lunges 4×12, Glute Bridge 4×15, Jump Rope/High Knees 10 min'],['Upper Circuit','DB Row 4×15, DB Press 4×12, Band Pull Apart 4×20, Burpees 4×10'],['Core + Cardio','Plank, Side Plank, Dead Bug, Mountain Climbers, 25 min brisk walk'],['Full Body Conditioning','DB Swing/Deadlift 4×15, Push-ups 4×AMRAP, Squats 4×20, Farmer Carry']];
+  else days=[['Upper Strength',`DB Press, DB Row, Band Pull Apart, Push-ups (${eq})`],['Lower Strength','Goblet Squat, DB RDL, Lunges, Calf Raise'],['Pull + Core','Pull-ups/Band Rows, Curls, Planks, Dead Bugs'],['Push Hypertrophy','DB Shoulder Press, Incline Push-ups, Lateral Raise, Triceps Band'],['Full Body Metabolic','DB Thrusters, Split Squats, Rows, Farmer Carry']];
+ } else {
+  if(/Bulking|Weight Gain/.test(goal)) days=[['Bodyweight Muscle Push','Tempo Push-ups 5×8-15, Pike Push-ups 4×8-12, Chair Dips 3×10-15, Plank 3×60 sec'],['Leg Muscle','Slow Squats 5×15-25, Bulgarian Split Squat 4×10, Glute Bridge 4×20, Wall Sit 3×60 sec'],['Pull Substitute + Core','Towel Rows 4×12, Superman 4×15, Reverse Snow Angels 3×15, Hollow Hold 3×30 sec'],['Full Body Volume','Push-ups 4×AMRAP, Lunges 4×15, Squats 4×20, Mountain Climbers 4×30 sec'],['Progression Day','Harder push-up variation, Jump Squats, Single-leg Glute Bridge, Side Plank']];
+  else if(/Cutting|Weight Loss/.test(goal)) days=[['Fat Loss HIIT','Burpees 5×10, Mountain Climbers 5×30 sec, Squats 5×20, Plank 3×60 sec'],['Low Impact Burn','Step-ups 4×15, Glute Bridge 4×20, Incline Push-ups 4×AMRAP, Fast Walk 30 min'],['Core + Cardio','Plank 4×45 sec, Dead Bug 4×12, High Knees 6×30 sec, Jumping Jacks 5×40 sec'],['Leg Conditioning','Lunges 4×15, Jump Squats 4×12, Wall Sit 4×45 sec, Calf Raise 4×20'],['Full Body Sweat','Push-ups, Squats, Burpees, Mountain Climbers, Side Plank circuit']];
+  else days=[['Bodyweight Push','Push-ups, Pike Push-ups, Chair Dips, Plank Shoulder Taps'],['Lower Body','Squats, Lunges, Glute Bridges, Wall Sit, Calf Raises'],['Core + Conditioning','Planks, Mountain Climbers, Burpees, Hollow Hold'],['Athletic HIIT','Jump Squats, High Knees, Skaters, Bear Crawl'],['Full Body Progression','Tempo Push-ups, Bulgarian Split Squats, Burpees, Side Planks']];
+ }
+ if(u.injury) days.push(['Injury-Safe Mobility',`10-15 min mobility for ${u.injury}. Avoid painful range and replace any painful exercise.`]);
+ return {rest,days:days.map(d=>[d[0],d[1]+beginnerNote]),progression: ex==='Beginner'?'Add 1-2 reps per set weekly. Focus on form first.':ex==='Intermediate'?'When you hit the top rep range for all sets, add 2.5-5% load or a harder variation.':'Use 3 hard weeks + 1 deload week. Track RPE, volume and recovery.'};}
+function meals(u,m){
+ const goal=u.goal, food=u.food, low=u.budget==='Low';
+ const templates={
+  'Vegetarian':{protein:'paneer, curd, dal, soy chunks, tofu',bulk:['Paneer paratha + curd + banana','Rajma rice + salad + curd','Paneer tikka + roti + vegetables','Milk, peanuts, soy chunks chaat','Banana + coffee','Paneer/soy chunks + rice'],cut:['Moong dal chilla + curd','Dal + 2 roti + salad + paneer/tofu','Tofu/paneer salad bowl + soup','Greek yogurt/curd + fruit','Black coffee + banana','Low-fat paneer/tofu + vegetables'],normal:['Oats + milk + fruit','Dal rice/roti + salad','Paneer/tofu + roti + vegetables','Roasted chana + curd','Banana + water','Milk + paneer/soy']},
+  'Non-Vegetarian':{protein:'eggs, chicken breast, fish, milk, Greek yogurt',bulk:['4 eggs + oats + banana','Chicken rice bowl + vegetables','Fish/chicken + roti/rice + salad','Greek yogurt + nuts + fruit','Banana + coffee','Chicken/eggs + rice'],cut:['Egg whites omelette + oats','Grilled chicken salad + rice portion','Fish/chicken + vegetables + 1-2 roti','Greek yogurt + fruit','Coffee + banana','Lean chicken/eggs + vegetables'],normal:['Eggs + toast/oats','Chicken curry + rice/roti + salad','Fish/chicken + vegetables','Milk/Greek yogurt + nuts','Banana + water','Eggs/chicken + carbs']},
+  'Vegan':{protein:'soy chunks, tofu, lentils, beans, chickpeas',bulk:['Oats + soy milk + peanut butter + banana','Chickpea rice bowl + tofu','Tofu stir-fry + quinoa/roti','Soy chunks chaat + peanuts','Dates + black coffee','Soy chunks/tofu + rice'],cut:['Tofu scramble + fruit','Lentil salad + small rice portion','Tofu soup + vegetables + roti','Roasted chana + fruit','Black coffee + banana','Tofu/soy chunks + vegetables'],normal:['Oats + soy milk + fruit','Dal rice + salad','Tofu/beans + roti + vegetables','Peanuts/chana + fruit','Banana + water','Soy/tofu meal']},
+  'Indian Diet':{protein:'eggs/paneer/chicken/dal/curd depending preference',bulk:['Poha + eggs/paneer + banana','Chicken/paneer rice + dal + salad','Roti + chicken/paneer sabzi + curd','Milk + peanuts + roasted chana','Banana + coffee','Eggs/paneer/chicken + rice'],cut:['Besan chilla + curd','Dal + salad + chicken/paneer + controlled rice','Tandoori chicken/paneer + vegetables','Curd + fruit','Coffee + banana','Lean protein + vegetables'],normal:['Oats/poha + protein','Dal roti/rice + salad','Protein sabzi + roti + curd','Chana/curd/fruit','Banana + water','Milk + protein meal']},
+  'Pakistani Diet':{protein:'eggs, chicken, fish, dal, yogurt, paneer',bulk:['Paratha + eggs + yogurt','Chicken biryani style rice bowl + salad','Chicken karahi + roti + raita','Milk + dates + nuts','Banana + tea/coffee','Eggs/chicken + rice'],cut:['Omelette + yogurt','Chicken tikka + salad + small roti','Fish/chicken + sabzi','Yogurt + fruit','Coffee + banana','Chicken/eggs + vegetables'],normal:['Eggs + roti + yogurt','Dal/chicken + rice + salad','Chicken/fish + roti + sabzi','Milk/fruit/nuts','Banana + water','Yogurt + protein']},
+  'Western Diet':{protein:'eggs, chicken, turkey, tuna, Greek yogurt, tofu',bulk:['Oats + whey/Greek yogurt + banana','Chicken pasta/rice bowl','Turkey/chicken sandwich + potatoes','Greek yogurt + granola + nuts','Banana + coffee','Chicken/tuna + rice'],cut:['Egg white omelette + berries','Chicken salad + sweet potato','Tuna/chicken + vegetables','Greek yogurt + fruit','Coffee + banana','Lean protein + vegetables'],normal:['Eggs + toast + fruit','Chicken bowl + vegetables','Lean protein + potatoes/rice','Greek yogurt + nuts','Banana + water','Protein + carbs']}
+ };
+ let key=templates[food]?food:(food==='Non-Vegetarian'?'Non-Vegetarian':'Indian Diet');
+ let mode=/Bulking|Weight Gain/.test(goal)?'bulk':/Cutting|Weight Loss/.test(goal)?'cut':'normal';
+ let arr=templates[key][mode];
+ if(low) arr=[...arr];
+ return {protein:templates[key].protein,meals:[['Breakfast',arr[0]],['Lunch',arr[1]],['Dinner',arr[2]],['Snacks',low?'Budget option: milk/curd, peanuts, roasted chana, eggs/soy chunks if allowed':arr[3]],['Pre-Workout',arr[4]],['Post-Workout',`${arr[5]}. If no whey: eggs, paneer, chicken breast, soy chunks, milk, Greek yogurt, lentils or tofu.`]]};}
+function saveVideoStore(){localStorage.setItem('fitforge-youtube-videos',JSON.stringify(videoStore));}
+function youtubeId(url){
+ const val=String(url||'');
+ const patterns=[/youtu\.be\/([a-zA-Z0-9_-]{6,})/,/[?&]v=([a-zA-Z0-9_-]{6,})/,/embed\/([a-zA-Z0-9_-]{6,})/,/shorts\/([a-zA-Z0-9_-]{6,})/];
+ for(const p of patterns){const m=val.match(p);if(m)return m[1];}
+ return '';
+}
+function youtubeEmbed(url){const id=youtubeId(url);return id?`https://www.youtube-nocookie.com/embed/${id}`:'';}
+function videoKeyFor(text){
+ text=String(text||'').toLowerCase();
+ if(text.includes('bench')||text.includes('chest'))return 'bench';
+ if(text.includes('deadlift')||text.includes('rdl')||text.includes('hinge'))return 'deadlift';
+ if(text.includes('squat')||text.includes('leg'))return 'squat';
+ if(text.includes('overhead')||text.includes('shoulder')||text.includes('ohp'))return 'overhead';
+ if(text.includes('row')||text.includes('back'))return 'row';
+ if(text.includes('pull-up')||text.includes('pull up')||text.includes('pullups'))return 'pullup';
+ if(text.includes('push-up')||text.includes('push up')||text.includes('pushups')||text.includes('push'))return 'pushup';
+ if(text.includes('lunge')||text.includes('split'))return 'lunge';
+ if(text.includes('plank')||text.includes('core'))return 'plank';
+ if(text.includes('burpee'))return 'burpee';
+ if(text.includes('mountain'))return 'mountain';
+ if(text.includes('band'))return 'band';
+ if(text.includes('db')||text.includes('dumbbell'))return 'dumbbell';
+ return 'fullbody';
+}
+
+function durationText(weeks){
+ const months=Math.round((weeks/4.345)*10)/10, years=Math.round((weeks/52)*10)/10;
+ return {weeks:`${weeks} weeks`,months:`${months} months`,years: years>=1?`${years} years`:'0.3 years'};
+}
+function trainingTimeline(u){
+ const goal=u.goal||'General Fitness', exp=u.experience||'Beginner';
+ let total=12,title='General Fitness Roadmap',note='Build consistency, strength, cardio and healthy body composition.';
+ if(exp==='Beginner'){total=Math.max(total,12);title='Fresher / Beginner Foundation';note='Learn form, build habit, improve mobility and prepare joints/tendons.';}
+ if(/Bulking/.test(goal)){total=exp==='Advanced'?28:24;title='Bulking / Muscle Gain Roadmap';note='Slow lean bulk with progressive overload and controlled calorie surplus.';}
+ else if(/Cutting/.test(goal)){total=exp==='Beginner'?12:16;title='Cutting / Fat Loss Roadmap';note='Preserve strength and muscle while reducing body fat gradually.';}
+ else if(/Weight Loss/.test(goal)){total=20;title='Weight Loss Roadmap';note='Sustainable fat loss using strength training, steps and calorie control.';}
+ else if(/Weight Gain/.test(goal)){total=24;title='Weight Gain Roadmap';note='Increase calories, strength and muscle with minimal fat gain.';}
+ else if(/Recomposition/.test(goal)){total=36;title='Body Recomposition Roadmap';note='Build muscle and lose fat slowly through high protein and training quality.';}
+ else if(/Strength/.test(goal)){total=16;title='Strength Building Roadmap';note='Technique, heavy compounds, progressive loading and deload weeks.';}
+ else if(/Endurance/.test(goal)){total=20;title='Endurance Training Roadmap';note='Base cardio, intervals, recovery and gradual weekly volume increase.';}
+ else if(/Athletic/.test(goal)){total=24;title='Athletic Performance Roadmap';note='Strength, power, conditioning, speed, mobility and sport-specific work.';}
+ else if(/Home Workout/.test(goal)){total=16;title='Home Transformation Roadmap';note='Bodyweight and home equipment progression from beginner to advanced.';}
+ const split=[.18,.32,.32,.18], names= exp==='Beginner'?['Foundation','Skill + Habit','Progressive Build','Test + Reset']:['Setup + Baseline','Progressive Overload','Peak Work Phase','Deload + Review'];
+ let start=1; const phases=split.map((pct,i)=>{let len=i===split.length-1?total-start+1:Math.max(2,Math.round(total*pct));let end=Math.min(total,start+len-1);let obj={name:names[i],start,end,weeks:end-start+1,focus:['Form, mobility, baseline photos/measurements','Build volume, improve technique, weekly tracking','Hard training block, performance targets, nutrition compliance','Deload, check progress, adjust next cycle'][i]};start=end+1;return obj;});
+ return {title,total,note,phases,deloadEvery:4};
+}
+function timelineHTML(u){
+ const tl=trainingTimeline(u),d=durationText(tl.total);
+ const monthCount=Math.max(1,Math.round(tl.total/4.345));
+ const yearText=tl.total>=52?`${Math.round(tl.total/52*10)/10} years`:`${Math.round(tl.total/4.345*10)/10} months`;
+ return `<div class="card"><div class="row space" style="align-items:flex-start"><div><h3>${escapeHTML(tl.title)}</h3><p class="sub">${escapeHTML(tl.note)} This chart shows your expected training duration in weeks, months and years.</p></div><span class="tag">${escapeHTML(u.goal||'Goal')}</span></div><div class="timeline-head"><div class="timeline-kpi"><span class="kpi">Weeks</span><b>${d.weeks}</b><small class="sub">Weekly training blocks</small></div><div class="timeline-kpi"><span class="kpi">Months</span><b>${d.months}</b><small class="sub">Approx. ${monthCount} calendar months</small></div><div class="timeline-kpi"><span class="kpi">Years</span><b>${yearText}</b><small class="sub">Long-term roadmap view</small></div></div><div class="timeline-chart">${tl.phases.map(ph=>`<div class="timeline-row"><b>${escapeHTML(ph.name)}</b><div><div class="timeline-track"><div class="timeline-bar" style="width:${Math.max(8,ph.weeks/tl.total*100)}%">${ph.weeks} weeks</div></div><small class="sub">${escapeHTML(ph.focus)}</small></div><small style="text-align:right;color:var(--muted)">Week ${ph.start}-${ph.end}</small></div>`).join('')}</div><div class="timeline-marks"><span>Start</span><span>Month ${Math.max(1,Math.round(monthCount/3))}</span><span>Month ${Math.max(2,Math.round(monthCount*2/3))}</span><span>Finish</span></div></div><div class="grid cols-3" style="margin-top:16px"><div class="phase-card"><h3>Weekly Rules</h3><p>Train ${u.experience==='Beginner'?'3-4':'4-6'} days/week. Track reps, sets, weight, sleep and protein.</p></div><div class="phase-card"><h3>Monthly Check</h3><p>Every 4 weeks: compare weight trend, photos, strength and measurements. Adjust calories by 100-200 if needed.</p></div><div class="phase-card"><h3>Yearly View</h3><p>Run multiple cycles: bulk → mini cut → maintenance → strength/performance block.</p></div></div><div class="card" style="margin-top:16px"><h3>Week-by-Week Calendar</h3><div class="calendar-grid">${Array.from({length:tl.total},(_,i)=>`<div class="week-pill ${(i+1)%tl.deloadEvery===0?'deload':''}"><b>Week ${i+1}</b><br><small>${(i+1)%tl.deloadEvery===0?'Deload / Review':'Train + Track'}</small></div>`).join('')}</div></div>`;
+}
+function slugExercise(name){return String(name||'exercise').toLowerCase().replace(/\([^)]*\)/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'exercise'}
+function cleanExerciseName(name){return String(name||'Exercise').replace(/\([^)]*\)/g,'').replace(/\b(3x|4x|5x|3×|4×|5×|sets?|reps?|volume|heavy|metabolic|conditioning finisher)\b/ig,'').replace(/\s+/g,' ').trim()}
+function exerciseKeyForName(name){
+ const t=String(name||'').toLowerCase();
+ if(t.includes('incline')&&t.includes('press'))return 'incline_db_press';
+ if(t.includes('cable')&&t.includes('fly'))return 'cable_fly';
+ if(t.includes('pushdown')||t.includes('triceps'))return 'triceps_pushdown';
+ if(t.includes('lat pulldown'))return 'lat_pulldown';
+ if(t.includes('seated row'))return 'seated_row';
+ if(t.includes('curl')||t.includes('biceps'))return 'biceps_curl';
+ if(t.includes('leg press'))return 'leg_press';
+ if(t.includes('calf'))return 'calf_raise';
+ if(t.includes('lateral raise'))return 'lateral_raise';
+ if(t.includes('face pull'))return 'face_pull';
+ if(t.includes('goblet'))return 'goblet_squat';
+ if(t.includes('glute bridge'))return 'glute_bridge';
+ if(t.includes('pike'))return 'pike_pushup';
+ if(t.includes('wall sit'))return 'wall_sit';
+ if(t.includes('jump squat'))return 'jump_squat';
+ if(t.includes('farmer'))return 'farmer_carry';
+ if(t.includes('mountain'))return 'mountain';
+ if(t.includes('bench'))return 'bench';
+ if(t.includes('deadlift')||t.includes('rdl'))return 'deadlift';
+ if(t.includes('squat'))return 'squat';
+ if(t.includes('overhead')||t.includes('ohp')||t.includes('shoulder press'))return 'overhead';
+ if(t.includes('pull-up')||t.includes('pull up')||t.includes('pullups'))return 'pullup';
+ if(t.includes('push-up')||t.includes('push up')||t.includes('pushups'))return 'pushup';
+ if(t.includes('lunge')||t.includes('split squat'))return 'lunge';
+ if(t.includes('plank')||t.includes('core'))return 'plank';
+ if(t.includes('burpee'))return 'burpee';
+ if(t.includes('band'))return 'band';
+ if(t.includes('row'))return 'row';
+ if(t.includes('db')||t.includes('dumbbell'))return 'dumbbell';
+ return slugExercise(name);
+}
+function exercisesFromDay(day){
+ let focus=String(day[0]||''), details=String(day[1]||'');
+ let source='';
+ if(focus.includes(':') && /×|x|\d/.test(details)) source=focus.split(':').slice(1).join(':');
+ else if(details.includes(',') || details.includes(' and ') || details.includes('+')) source=details;
+ else source=focus;
+ source=source.replace(/\b(finisher|machines|conditioning|volume|heavy|metabolic|strength|hypertrophy|pump)\b/ig,'');
+ let raw=source.split(/,|\+| and |\//i).map(cleanExerciseName).filter(Boolean);
+ if(raw.length===0) raw=[cleanExerciseName(focus)];
+ raw=raw.map(x=>x.replace(/^DB\s+/i,'Dumbbell ').replace(/^OHP$/i,'Overhead Press'));
+ return [...new Set(raw)].slice(0,8);
+}
+function exerciseVideoMini(name){
+ const key=exerciseKeyForName(name), fallback=videoKeyFor(name), url=videoStore[key]||DEFAULT_YOUTUBE_VIDEOS[key]||videoStore[fallback]||DEFAULT_YOUTUBE_VIDEOS[fallback]||DEFAULT_YOUTUBE_VIDEOS.fullbody, embed=youtubeEmbed(url);
+ return `<div class="exercise-video-card"><div>${embed?`<iframe class="youtube-frame" loading="lazy" src="${embed}" title="${escapeHTML(name)} exercise video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`:`<div class="media-thumb">Invalid YouTube URL</div>`}</div><div class="exercise-video-info"><h4>${escapeHTML(name)}</h4><small class="sub">Video key: ${key}</small><div class="video-actions"><a class="btn small" href="${url}" target="_blank" rel="noopener">Open YouTube</a><button class="btn small secondary" onclick="editExerciseVideo('${key}')">Change URL</button></div></div></div>`;
+}
+function workoutVideoCard(day,index){
+ const exercises=exercisesFromDay(day);
+ return `<div class="workout-video-card"><div><span class="tag">Day ${index+1}</span><h3 style="margin-top:10px">${escapeHTML(day[0])}</h3><p class="sub">${escapeHTML(day[1])}</p><div>${exercises.map(x=>`<span class="exercise-list-chip">${escapeHTML(x)}</span>`).join('')}</div><div class="video-actions"><button class="btn small secondary" onclick="toast('${exercises.length} exercise videos are embedded below')">${exercises.length} Videos Added</button></div></div><div><div class="exercise-video-grid">${exercises.map(exerciseVideoMini).join('')}</div></div></div>`;
+}
+async function editExerciseVideo(key){
+ const current=videoStore[key]||'';
+ const next=prompt('Paste YouTube video URL for '+key,current);
+ if(!next)return;
+ if(!youtubeId(next))return toast('Please paste a valid YouTube URL');
+ videoStore[key]=next;saveVideoStore();
+ if(backendOnline) await apiRequest('/api/videos',{key,url:next});
+ render();$$('[data-tab="workout"]')[0].click();toast('YouTube video URL saved');
+}
+function youtubeLibraryCard(key,title,desc){const url=videoStore[key]||DEFAULT_YOUTUBE_VIDEOS[key]||DEFAULT_YOUTUBE_VIDEOS.fullbody,embed=youtubeEmbed(url);return `<div class="media-card"><div class="media-thumb">${embed?`<iframe class="youtube-frame" loading="lazy" src="${embed}" title="${escapeHTML(title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`:'🎥'}</div><div class="media-info"><b>${escapeHTML(title)}</b><p class="sub">${escapeHTML(desc)}</p><div class="video-actions"><a class="btn small" href="${url}" target="_blank" rel="noopener">YouTube</a><button class="btn small secondary" onclick="editExerciseVideo('${key}')">Change URL</button></div></div></div>`}
+async function apiRequest(path,payload){
+ try{
+  const res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload||{})});
+  if(!res.ok) throw new Error('HTTP '+res.status);
+  return await res.json();
+ }catch(err){return null;}
+}
+async function checkBackend(){
+ try{const r=await fetch('/api/health',{cache:'no-store'});backendOnline=r.ok;if(backendOnline){toast('Python backend connected');await loadServerVideos();}}
+ catch(e){backendOnline=false;}
+}
+async function loadServerVideos(){
+ try{const r=await fetch('/api/videos',{cache:'no-store'});if(!r.ok)return;const data=await r.json();if(data.videos){videoStore={...videoStore,...data.videos};saveVideoStore();render();}}
+ catch(e){}
+}
+function normalizePlan(plan,user){
+ if(!plan||!plan.macros||!plan.workout||!plan.diet)return null;
+ return {user:plan.user||user,macros:plan.macros,workout:plan.workout,diet:plan.diet,progress:plan.progress||{weight:[],water:2.1,protein:0,calories:0,sleep:7.2,steps:6800,photos:[],measurements:[]},media:plan.media||[],backend:plan.backend||'api',planVersion:APP_VERSION};
+}
+function workerPlan(user){
+ return new Promise(resolve=>{
+  if(!window.Worker)return resolve(null);
+  let done=false,w;
+  try{w=new Worker('fitness-worker.js');}catch(e){return resolve(null);}
+  const timer=setTimeout(()=>{if(!done){done=true;w.terminate();resolve(null)}},1800);
+  w.onmessage=e=>{if(done)return;done=true;clearTimeout(timer);w.terminate();resolve(normalizePlan(e.data.plan,user));};
+  w.onerror=()=>{if(!done){done=true;clearTimeout(timer);w.terminate();resolve(null)}};
+  w.postMessage({type:'plan',user});
+ });
+}
+async function generateAI(){
+ const user=getForm(); toast('Generating powerful AI plan...');
+ const apiPlan=normalizePlan(await apiRequest('/api/plan',{user}),user);
+ if(apiPlan){state=apiPlan; if(!state.progress.weight.length){for(let i=6;i>=0;i--)state.progress.weight.push({day:new Date(Date.now()-i*864e5).toLocaleDateString('en',{weekday:'short'}),value:Math.round((user.weight+(Math.random()-.5)*1.8)*10)/10});} save();render();toast('AI plan generated with Python backend');location.hash='dashboard';return;}
+ const fastPlan=await workerPlan(user);
+ if(fastPlan){state=fastPlan;save();render();toast('Backend offline: generated with high-performance Web Worker');location.hash='dashboard';return;}
+ generate(); toast('Backend offline: generated with browser AI engine');
+}
+function generate(){state={user:getForm(),progress:{weight:[],water:2.1,protein:0,calories:0,sleep:7.2,steps:6800,photos:[],measurements:[]},media:[]};state.macros=macros(state.user);state.workout=workoutFor(state.user);state.diet=meals(state.user,state.macros);for(let i=6;i>=0;i--)state.progress.weight.push({day:new Date(Date.now()-i*864e5).toLocaleDateString('en',{weekday:'short'}),value:Math.round((state.user.weight+(Math.random()-.5)*1.8)*10)/10});save();render();toast('AI plan generated successfully');location.hash='dashboard'}
+
+function pct(val,total){return Math.max(0,Math.min(100,Math.round((val/Math.max(1,total))*100)))}
+function progressRing(label,value,pctValue){return `<div class="card"><div class="stat-ring" style="--pct:${pctValue}"><div class="stat-ring-inner"><b>${value}</b><small>${label}</small></div></div></div>`}
+function dailyMissionHTML(u,m,w,p){let today=w.days[new Date().getDay()%w.days.length]||w.days[0];return `<div class="card span-6"><div class="row"><div class="ai-avatar-big">🤖</div><div class="ai-bubble"><b>Coach Aria says:</b><br>Today your mission is <b>${today[0]}</b>. Hit <b>${m.protein}g protein</b>, drink water, and complete your key exercises with clean form.</div></div></div><div class="card span-6"><h3>Animated Daily Rings</h3><div class="ring-grid">${progressRing('Calories',`${p.calories||Math.round(m.calories*.64)}/${m.calories}`,pct(p.calories||m.calories*.64,m.calories))}${progressRing('Protein',`${p.protein||Math.round(m.protein*.58)}g`,pct(p.protein||m.protein*.58,m.protein))}${progressRing('Water',`${p.water}L`,pct(p.water,3.2))}${progressRing('Sleep',`${p.sleep}h`,pct(p.sleep,8))}</div></div>`}
+function foodCardsHTML(){const icons=['🥚','🧀','🍗','🍚','🫓','🥣','🌱','🥛','🍦','🍌'];return `<div class="card" style="margin-top:16px"><h3>Attractive Food Cards</h3><p class="sub">Quick nutrition cards for common fitness foods.</p><div class="food-card-grid">${FOOD_DB.slice(0,10).map((f,i)=>`<div class="food-card-mini"><div class="food-emoji">${icons[i]||'🥗'}</div><b>${f[0]}</b><p class="sub">${f[1]} kcal<br>${f[2]}g protein</p><button class="btn small secondary" onclick="addFood(${i})">Add</button></div>`).join('')}</div></div>`}
+function calendarHTML(){let w=state.workout.days, today=new Date();return `<div class="card"><h3>Interactive Fitness Calendar</h3><p class="sub">Visual 4-week plan with workout days, rest/review days and deload markers.</p><div class="calendar-ui" style="margin-top:14px">${Array.from({length:28},(_,i)=>{let day=i+1,rest=day%7===0,deload=day%14===0,work=w[i%w.length];return `<div class="cal-day ${rest||deload?'rest':'done'}"><div class="cal-num">Day ${day}</div><b>${rest?'Rest Day':deload?'Review / Deload':work[0]}</b><br><small>${rest?'Mobility + walk':deload?'Check photos, weight, recovery':'Complete workout + protein'}</small></div>`}).join('')}</div></div>`}
+function beforeAfterHTML(){return `<div class="card" style="margin-top:16px"><h3>Before / After Transformation Slider</h3><p class="sub">Upload before and after photos to compare visual progress.</p><div class="form-grid"><div class="field"><label>Before Photo</label><input class="input" id="beforePhoto" type="file" accept="image/*"></div><div class="field"><label>After Photo</label><input class="input" id="afterPhoto" type="file" accept="image/*"></div></div><div class="compare-wrap" id="compareWrap" style="margin-top:14px">Upload before and after photos</div><input class="input" id="compareRange" type="range" min="0" max="100" value="50" style="margin-top:12px"></div>`}
+function setupBeforeAfter(){let before=$('#beforePhoto'),after=$('#afterPhoto'),range=$('#compareRange'),wrap=$('#compareWrap');if(!before||!after||!range||!wrap)return;let bsrc='',asrc='';function draw(){if(!bsrc&&!asrc)return;wrap.innerHTML=`${bsrc?`<img src="${bsrc}" alt="Before photo">`:''}${asrc?`<img class="compare-after" id="afterCompareImg" src="${asrc}" alt="After photo">`:''}<div class="compare-line" id="compareLine"></div>`;move()}function move(){let v=range.value;let img=$('#afterCompareImg'),line=$('#compareLine');if(img)img.style.clipPath=`inset(0 0 0 ${v}%)`;if(line)line.style.left=v+'%'}before.onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{bsrc=r.result;draw()};r.readAsDataURL(f)};after.onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{asrc=r.result;draw()};r.readAsDataURL(f)};range.oninput=move}
+function setThemeMode(mode){document.body.classList.remove('light-mode','neon-mode');if(mode==='light')document.body.classList.add('light-mode');if(mode==='neon')document.body.classList.add('neon-mode');localStorage.setItem('fitforge-theme-mode',mode);toast(mode+' mode applied')}
+function render(){if(!state) generateDefault(); const u=state.user,m=state.macros,w=state.workout,p=state.progress;$('#dashboardSub').textContent=`${u.name}'s ${u.goal} plan • ${u.location} • ${u.food} • ${u.session||'45 minutes'}`;
+ $('#overview').innerHTML=`<div class="card span-4"><div class="kpi">Current Goal</div><h3>${u.goal}</h3><p>${u.experience} • ${u.location} • Engine: ${state.backend||'browser'}</p><div class="bar"><div class="fill" style="width:72%"></div></div><small class="sub">Goal completion 72%</small></div><div class="card span-4"><div class="metric"><div><div class="kpi">Daily Calories</div><b>${m.calories}</b></div><span class="tag">${m.maintenance} maint.</span></div><div class="bar"><div class="fill" style="width:64%"></div></div><small class="sub">Consumed estimate: ${p.calories||Math.round(m.calories*.64)} kcal</small></div><div class="card span-4"><div class="metric"><div><div class="kpi">Protein Target</div><b>${m.protein}g</b></div><span class="tag">${Math.round(m.protein/u.weight*10)/10}g/kg</span></div><div class="bar"><div class="fill" style="width:58%"></div></div><small class="sub">Protein intake: ${p.protein||Math.round(m.protein*.58)}g</small></div><div class="card span-7"><h3>Today's Workout</h3><div class="list">${w.days.slice(0,3).map((d,i)=>`<div class="item"><div><b>Day ${i+1}: ${d[0]}</b><br><small>${d[1]}</small></div><span class="tag">${w.rest}</span></div>`).join('')}</div></div><div class="card span-5"><h3>Today's Recovery</h3><div class="item"><span>Water Intake</span><b>${p.water}L / 3.2L</b></div><div class="item"><span>Sleep</span><b>${p.sleep}h</b></div><div class="item"><span>Steps</span><b>${p.steps.toLocaleString()}</b></div><div class="bar"><div class="fill" style="width:${recovery()}%"></div></div><small class="sub">Recovery score ${recovery()}% — ${recovery()>75?'ready to push':'keep intensity moderate'}</small></div><div class="card span-12"><h3>Progress Summary</h3><div class="canvas-box"><canvas id="chart"></canvas></div></div>`;
+ $('#overview').insertAdjacentHTML('beforeend', dailyMissionHTML(u,m,w,p));
+ $('#workout').innerHTML=`<div class="card"><h3>${u.location} AI Workout Plan + YouTube Videos</h3><p class="sub">Rest time: ${w.rest}. Session: ${u.session||'45 minutes'}. Preferred time: ${u.timePref||'Flexible'}. ${u.injury?'Limitation: '+u.injury+'. Avoid painful range and choose safer alternatives.':''} Each exercise block stores a YouTube URL, embeds the video beside instructions, and includes a full YouTube open button.</p><div class="workout-video-list">${w.days.map((d,i)=>workoutVideoCard(d,i)).join('')}</div><h3 style="margin-top:18px">Progressive Overload</h3><p>${w.progression}</p><div class="chips"><span class="chip">Track RPE</span><span class="chip">Add reps</span><span class="chip">Add weight</span><span class="chip">Deload when tired</span></div></div>`;
+ $('#diet').innerHTML=`<div class="grid cols-3"><div class="card"><div class="kpi">Calories</div><b style="font-size:2rem">${m.calories}</b></div><div class="card"><div class="kpi">Protein</div><b style="font-size:2rem">${m.protein}g</b></div><div class="card"><div class="kpi">Carbs / Fat</div><b style="font-size:2rem">${m.carbs}g / ${m.fat}g</b></div></div><div class="card" style="margin-top:16px"><h3>${u.food} Meal Plan</h3><div class="list">${state.diet.meals.map(x=>`<div class="item"><div><b>${x[0]}</b><br><small>${x[1]}</small></div><button class="btn small secondary" onclick="swapMeal('${x[0]}')">Swap</button></div>`).join('')}</div><h3>Smart Supplement Alternatives</h3><p>If whey protein or supplements are unaffordable, use natural protein: eggs, paneer, chicken breast, soy chunks, milk, Greek yogurt, lentils, tofu and curd.</p></div>`;
+ $('#diet').insertAdjacentHTML('beforeend', foodCardsHTML());
+ $('#progress').innerHTML=`<div class="grid cols-3"><div class="card"><h3>Log Weight</h3><input class="input" id="newWeight" type="number" placeholder="${u.weight}"><button class="btn" style="margin-top:10px;width:100%" onclick="addWeight()">Add Entry</button></div><div class="card"><h3>Body Metrics</h3><p>Body fat: ${u.bodyFat?u.bodyFat+'%':'Not added'}</p><p>Measurements: chest, waist, hips, arms, thighs.</p><button class="btn secondary small" onclick="toast('Measurement form ready for backend connection')">Update</button></div><div class="card"><h3>Weekly Photos</h3><p>Upload front, side and back photos weekly for visual comparison.</p><button class="btn secondary small" onclick="document.querySelector('[data-tab=media]').click();location.hash='dashboard'">Open Gallery</button></div></div><div class="card" style="margin-top:16px"><h3>Weekly Progress Report</h3><p class="sub">AI recommends: maintain ${m.protein}g protein, sleep 7.5+ hours, and adjust calories by 100-150 only if weight trend stalls for 2 weeks.</p><div class="canvas-box"><canvas id="chart2"></canvas></div></div>`;
+
+ $('#timeline').innerHTML=timelineHTML(u);
+ $('#calendar').innerHTML=calendarHTML();
+ $('#media').innerHTML=`<div class="card"><h3>Photos & Videos Gallery</h3><p class="sub">Upload progress photos, pose checks, workout clips or exercise demo videos. Files are previewed locally in your browser.</p><div class="upload-zone"><input class="input" id="mediaUpload" type="file" accept="image/*,video/*" multiple><div class="hint" style="margin-top:8px">Supported: JPG, PNG, GIF, MP4, WebM. For production, connect this to Firebase/Supabase Storage.</div></div><h3 style="margin-top:18px">Your Uploads</h3><div class="media-grid" id="mediaGrid">${mediaItems()}</div><h3 style="margin-top:18px">Exercise Video Library</h3><div class="media-grid">${exerciseLibrary()}</div></div>`;
+ $('#media').insertAdjacentHTML('beforeend', beforeAfterHTML());
+ $('#photoCoach').innerHTML=photoCoachHTML();
+ $('#nearbyGyms').innerHTML=nearbyGymsHTML();
+ $('#moreFeatures').innerHTML=featureHubHTML();
+ $('#adminPanel').innerHTML=adminPanelHTML();
+ setTimeout(()=>{let up=$('#mediaUpload'); if(up) up.onchange=e=>addMedia(e.target.files); setupBeforeAfter();},80); draw('chart');draw('chart2');}
+function recovery(){if(!state)return 80;let p=state.progress;return Math.min(96,Math.round((p.sleep/8)*38+(p.water/3.2)*28+(p.steps/9000)*20+14));}
+function draw(id){setTimeout(()=>{let c=$('#'+id);if(!c||!state)return;let r=c.getBoundingClientRect(),d=window.devicePixelRatio||1;c.width=r.width*d;c.height=r.height*d;let ctx=c.getContext('2d');ctx.scale(d,d);ctx.clearRect(0,0,r.width,r.height);let data=state.progress.weight;let min=Math.min(...data.map(x=>x.value))-1,max=Math.max(...data.map(x=>x.value))+1;ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;for(let i=0;i<5;i++){let y=20+i*(r.height-45)/4;ctx.beginPath();ctx.moveTo(36,y);ctx.lineTo(r.width-12,y);ctx.stroke()}ctx.strokeStyle='#79ffb7';ctx.lineWidth=4;ctx.beginPath();data.forEach((pt,i)=>{let x=42+i*(r.width-68)/(data.length-1),y=20+(max-pt.value)/(max-min)*(r.height-55);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();data.forEach((pt,i)=>{let x=42+i*(r.width-68)/(data.length-1),y=20+(max-pt.value)/(max-min)*(r.height-55);ctx.fillStyle='#6ee7ff';ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9aa7c7';ctx.font='12px Inter';ctx.fillText(pt.day,x-12,r.height-12)});},60)}
+function generateDefault(){state={user:{name:'Aman',age:25,gender:'Male',activity:'Moderate',height:175,weight:72,bodyFat:18,budget:'Medium',session:'45 minutes',timePref:'Evening',injury:'',experience:'Intermediate',goal:'Bulking (Muscle Gain)',location:'Commercial Gym',food:'Indian Diet',equipment:['Dumbbells','Resistance Bands']},progress:{water:2.1,protein:92,calories:1450,sleep:7.2,steps:6800,weight:[{day:'Wed',value:71.2},{day:'Thu',value:71.5},{day:'Fri',value:71.4},{day:'Sat',value:71.9},{day:'Sun',value:72.1},{day:'Mon',value:72.0},{day:'Tue',value:72.3}]},media:[]};state.macros=macros(state.user);state.workout=workoutFor(state.user);state.diet=meals(state.user,state.macros);save();}
+
+function escapeHTML(str){return String(str||'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));}
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function ensureMedia(){if(!state.media)state.media=[];}
+function addMedia(files){ensureMedia();[...files].slice(0,8).forEach(file=>{const reader=new FileReader();reader.onload=()=>{state.media.unshift({name:file.name,type:file.type,url:reader.result,date:new Date().toLocaleDateString()});state.media=state.media.slice(0,18);save();render();document.querySelector('[data-tab="media"]').click();toast('Media added')};reader.readAsDataURL(file)});}
+function mediaItems(){ensureMedia();if(!state.media.length)return `<div class="media-card"><div class="media-thumb">📸</div><div class="media-info"><b>No uploads yet</b><p class="sub">Add progress photos or workout videos above.</p></div></div>`;return state.media.map((m,i)=>`<div class="media-card"><div class="media-thumb">${m.type.startsWith('video')?`<video src="${m.url}" controls preload="metadata"></video>`:`<img src="${m.url}" alt="${escapeHTML(m.name)}" loading="lazy">`}</div><div class="media-info"><b>${escapeHTML(m.name)}</b><p class="sub">${m.date}</p><button class="btn small danger" onclick="removeMedia(${i})">Delete</button></div></div>`).join('')}
+function removeMedia(i){ensureMedia();state.media.splice(i,1);save();render();document.querySelector('[data-tab="media"]').click();}
+function exerciseLibrary(){let list=[['pushup','Push-up Progression','Beginner to advanced chest/triceps bodyweight demo'],['squat','Squat Form','Knee tracking, bracing and depth guide'],['row','Dumbbell Row','Back activation and safe spine position'],['plank','Plank Core','Anti-extension core technique'],['burpee','Burpee Conditioning','Low impact and advanced versions'],['band','Band Workout','Resistance band full-body routine']];return list.map(x=>youtubeLibraryCard(x[0],x[1],x[2])).join('')}
+
+function ensureExtras(){
+ if(!state.extra)state.extra={meals:[],workouts:[],measurements:[],reminders:[],xp:120,streaks:{workout:3,diet:5,water:4},theme:'green',recovery:{stress:3,soreness:4,hr:68}};
+ return state.extra;
+}
+function foodRows(){ensureExtras();return FOOD_DB.map((f,i)=>`<div class="food-row"><b>${f[0]}</b><span>${f[1]} kcal</span><span>P ${f[2]}g</span><span>C ${f[3]}g</span><span>F ${f[4]}g</span><button class="btn small secondary" onclick="addFood(${i})">Add</button></div>`).join('')}
+function addFood(i){ensureExtras();let f=FOOD_DB[i];state.extra.meals.push({name:f[0],cal:f[1],p:f[2],c:f[3],fat:f[4],serving:f[5],time:new Date().toLocaleTimeString()});state.progress.calories=(state.progress.calories||0)+f[1];state.progress.protein=(state.progress.protein||0)+f[2];save();render();document.querySelector('[data-tab=moreFeatures]').click();toast(f[0]+' added to diet tracker')}
+function mealTotals(){ensureExtras();return state.extra.meals.reduce((a,x)=>{a.cal+=x.cal;a.p+=x.p;a.c+=x.c;a.fat+=x.fat;return a},{cal:0,p:0,c:0,fat:0})}
+function logWorkout(){ensureExtras();let ex=$('#logExercise')?.value||'Workout',sets=+($('#logSets')?.value||3),reps=+($('#logReps')?.value||10),wt=+($('#logWeight')?.value||0),rpe=+($('#logRpe')?.value||7);state.extra.workouts.unshift({ex,sets,reps,wt,rpe,date:new Date().toLocaleDateString()});state.extra.xp+=25;save();render();document.querySelector('[data-tab=moreFeatures]').click();toast('Workout logged +25 XP')}
+function saveMeasurement(){ensureExtras();let waist=+($('#mWaist')?.value||0),chest=+($('#mChest')?.value||0),arms=+($('#mArms')?.value||0);state.extra.measurements.unshift({waist,chest,arms,date:new Date().toLocaleDateString()});save();render();document.querySelector('[data-tab=moreFeatures]').click();toast('Measurements saved')}
+function saveRecovery(){ensureExtras();state.extra.recovery={stress:+$('#stressLevel').value,soreness:+$('#sorenessLevel').value,hr:+$('#restHr').value};save();render();document.querySelector('[data-tab=moreFeatures]').click();toast('Recovery updated')}
+function addWater(){state.progress.water=Math.round(((state.progress.water||0)+0.25)*100)/100;ensureExtras().streaks.water++;save();render();document.querySelector('[data-tab=moreFeatures]').click();}
+function makeReport(){const u=state.user,m=state.macros,e=ensureExtras(),tot=mealTotals();let last=state.progress.weight.at(-1)?.value||u.weight,first=state.progress.weight[0]?.value||u.weight,diff=Math.round((last-first)*10)/10;return `Weekly AI Progress Report\n\nGoal: ${u.goal}\nWeight change: ${diff>0?'+':''}${diff} kg\nProtein: ${Math.round(tot.p)}g logged today / ${m.protein}g target\nCalories: ${Math.round(tot.cal)} kcal logged today / ${m.calories} kcal target\nWorkout logs: ${e.workouts.length}\nRecovery score: ${recovery()}%\n\nRecommendation: ${diff>0&&/Cutting|Weight Loss/.test(u.goal)?'Reduce calories by 100-150 or increase steps.':diff<0&&/Bulking|Weight Gain/.test(u.goal)?'Increase calories by 150-250 for lean gain.':'Stay consistent and review again next week.'} Keep protein high, sleep 7.5+ hours, and follow deload weeks.`}
+function requestReminder(){if(!('Notification' in window))return toast('Browser notifications not supported');Notification.requestPermission().then(p=>{if(p==='granted'){new Notification('FitForge AI reminder set',{body:'Workout, meals and water reminders are ready.'});toast('Notifications enabled')}else toast('Notification permission denied')})}
+function downloadPlan(){const text=`FitForge AI Plan\n\nName: ${state.user.name}\nGoal: ${state.user.goal}\nCalories: ${state.macros.calories}\nProtein: ${state.macros.protein}g\n\nWorkout:\n${state.workout.days.map((d,i)=>`Day ${i+1}: ${d[0]} - ${d[1]}`).join('\n')}\n\nDiet:\n${state.diet.meals.map(m=>`${m[0]}: ${m[1]}`).join('\n')}\n\n${makeReport()}`;let blob=new Blob([text],{type:'text/plain'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fitforge-ai-plan.txt';a.click();URL.revokeObjectURL(a.href)}
+function setAccent(name,color1,color2){document.documentElement.style.setProperty('--brand',color1);document.documentElement.style.setProperty('--brand2',color2);ensureExtras().theme=name;save();toast(name+' theme applied')}
+
+
+function downloadJSON(obj,filename){let blob=new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=filename;a.click();URL.revokeObjectURL(a.href)}
+async function downloadBackup(){let data=null;if(backendOnline){try{let r=await fetch('/api/backup',{cache:'no-store'});if(r.ok)data=await r.json()}catch(e){}}
+ if(!data){data={app:'FitForge AI',backup_version:1,created_at:Date.now(),mode:'frontend-local-backup',localStorage:{state:JSON.parse(localStorage.getItem('fitforge-state')||'null'),videos:JSON.parse(localStorage.getItem('fitforge-youtube-videos')||'null'),currentUser:JSON.parse(localStorage.getItem('fitforge-current-user')||'null'),localUsers:JSON.parse(localStorage.getItem('fitforge-local-users')||'[]')}}}
+ downloadJSON(data,'fitforge-ai-backup-'+new Date().toISOString().slice(0,10)+'.json');toast('Backup downloaded')}
+async function runSystemCheck(){let checks=[];try{let r=await fetch('/api/health',{cache:'no-store'});checks.push('Backend: '+(r.ok?'Online':'Offline'))}catch(e){checks.push('Backend: Offline')}
+ checks.push('LocalStorage: '+(window.localStorage?'Available':'Unavailable'));
+ checks.push('Service Worker: '+('serviceWorker' in navigator?'Supported':'Not supported'));
+ checks.push('Cost Mode: Free local/demo mode, no paid API required');
+ alert('FitForge AI System Check\n\n'+checks.join('\n'))}
+
+function mapsQueryFromInput(){let q=$('#gymSearchInput')?.value?.trim()||'';return q?`gyms near ${q}`:'gyms near me'}
+function mapsEmbedUrl(query){return `https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`}
+function mapsOpenUrl(query){return `https://www.google.com/maps/search/${encodeURIComponent(query)}`}
+function nearbyGymsHTML(){return `<div class="maps-layout"><div class="card map-search-card"><h3>Nearby Gyms Finder</h3><p class="sub">Search gyms in your city or use your current location. Google Maps results will appear on the right.</p><div class="field" style="margin-top:12px"><label>City / Area / Pincode</label><input class="input" id="gymSearchInput" placeholder="e.g. Ludhiana, Model Town, 141001"></div><button class="btn" style="width:100%;margin-top:10px" onclick="searchGyms()">Search Gyms</button><button class="btn secondary" style="width:100%;margin-top:10px" onclick="useMyLocationForGyms()">Use My Location</button><a class="btn secondary" id="openMapsBtn" target="_blank" rel="noopener" style="width:100%;margin-top:10px;text-align:center" href="https://www.google.com/maps/search/gyms%20near%20me">Open Full Google Maps</a><div class="map-note">Note: This free version uses Google Maps embed/search and does not need a paid API key. In restricted previews, maps may not load, but they work in a normal browser with internet.</div><h3 style="margin-top:18px">Quick Searches</h3><div class="map-suggestions"><button class="map-suggestion" onclick="quickGymSearch('commercial gyms near me')"><span>🏋️ Commercial Gyms</span><span>Search</span></button><button class="map-suggestion" onclick="quickGymSearch('women gyms near me')"><span>👟 Women Gyms</span><span>Search</span></button><button class="map-suggestion" onclick="quickGymSearch('crossfit gym near me')"><span>🔥 CrossFit / Functional</span><span>Search</span></button><button class="map-suggestion" onclick="quickGymSearch('fitness center near me')"><span>💪 Fitness Centers</span><span>Search</span></button></div></div><div class="card"><div class="row space"><div><h3>Google Maps Gym Results</h3><p class="sub" id="gymMapSubtitle">Showing gyms near you.</p></div><span class="tag">MAPS</span></div><iframe class="map-frame" id="gymMapFrame" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src="${mapsEmbedUrl('gyms near me')}"></iframe></div></div>`}
+function setGymMap(query){let frame=$('#gymMapFrame'),sub=$('#gymMapSubtitle'),btn=$('#openMapsBtn');if(frame)frame.src=mapsEmbedUrl(query);if(sub)sub.textContent='Showing: '+query;if(btn)btn.href=mapsOpenUrl(query)}
+function searchGyms(){let query=mapsQueryFromInput();setGymMap(query);toast('Searching Google Maps: '+query)}
+function quickGymSearch(query){setGymMap(query);toast('Searching: '+query)}
+function useMyLocationForGyms(){if(!navigator.geolocation)return toast('Geolocation not supported');toast('Getting your location...');navigator.geolocation.getCurrentPosition(pos=>{let q=`gyms near ${pos.coords.latitude},${pos.coords.longitude}`;setGymMap(q);toast('Showing gyms near your location')},err=>toast('Location permission denied. Type your city instead.'))}
+function photoCoachHTML(){return `<div class="grid cols-3"><div class="card span-4"><h3>AI Body Photo Coach</h3><p class="sub">Upload a photo. This prototype uses your profile + photo preview to suggest diet and exercise. Real body-vision analysis can be added later with a vision AI API.</p><input class="input" type="file" id="bodyPhotoInput" accept="image/*"><textarea class="input" id="photoGoalNote" style="margin-top:10px;min-height:90px" placeholder="Optional: tell the coach what you want to improve, e.g. belly fat, muscle gain, posture..."></textarea><button class="btn" style="width:100%;margin-top:10px" onclick="analyzeBodyPhoto()">Analyze Photo & Recommend</button></div><div class="card span-4"><h3>Your Photo</h3><div class="photo-preview" id="bodyPhotoPreview">📸 Upload photo</div></div><div class="card span-4"><h3>Recommendation</h3><div class="analysis-box" id="photoAnalysisBox">Upload a photo and click analyze to get food and exercise suggestions.</div></div></div>`}
+async function analyzeBodyPhoto(){let file=$('#bodyPhotoInput')?.files?.[0],note=$('#photoGoalNote')?.value||'';if(!file)return toast('Please upload a photo first');let reader=new FileReader();reader.onload=async()=>{$('#bodyPhotoPreview').innerHTML=`<img src="${reader.result}" alt="Body progress photo">`;let payload={user:state.user,macros:state.macros,note,hasPhoto:true};let res=await apiRequest('/api/photo-coach',payload);let reply=res?.recommendation||localPhotoAdvice(note);$('#photoAnalysisBox').textContent=reply;};reader.readAsDataURL(file)}
+function localPhotoAdvice(note=''){let u=state.user,m=state.macros,bmi=Math.round((u.weight/((u.height/100)**2))*10)/10;let mode=/Bulking|Weight Gain/.test(u.goal)?'muscle gain':/Cutting|Weight Loss/.test(u.goal)?'fat loss':'balanced recomposition';return `Photo Coach Recommendation\n\nProfile BMI: ${bmi}. Goal mode: ${mode}.\n\nWhat to eat: Target ${m.calories} kcal and ${m.protein}g protein daily. Choose ${state.diet.protein}. Keep vegetables in 2 meals and drink enough water.\n\nExercise focus: Follow your ${u.location} plan. Prioritize ${/Strength/.test(u.goal)?'heavy compound lifts with long rest':/Weight Loss|Cutting/.test(u.goal)?'strength retention plus conditioning and steps':'progressive overload with controlled form'}.\n\nNote: ${note||'No extra note added.'}`}
+function adminPanelHTML(){let extras=ensureExtras(),users=JSON.parse(localStorage.getItem('fitforge-local-users')||'[]');let role=currentUser?.role||'guest';if(role!=='admin')return `<div class="card"><h3>Admin Access Required</h3><p class="sub">Please login as an admin to view the admin panel.</p><button class="btn" onclick="openAuth()">Admin Login</button></div>`;let mediaCount=state.media?.length||0;return `<div class="card"><div class="row space"><div><h3>Admin Panel</h3><p class="sub">Manage platform overview, users, content, videos and reports.</p></div><span class="tag role-admin">Admin</span></div><div class="admin-stat-grid" style="margin-top:14px"><div class="admin-stat"><div class="kpi">Users</div><b>${Math.max(users.length,2)}</b></div><div class="admin-stat"><div class="kpi">Workout Logs</div><b>${extras.workouts.length}</b></div><div class="admin-stat"><div class="kpi">Media Uploads</div><b>${mediaCount}</b></div><div class="admin-stat"><div class="kpi">Foods</div><b>${FOOD_DB.length}</b></div></div><div class="grid cols-3" style="margin-top:16px"><div class="card"><h3>User Management</h3><p>View users, roles and account type.</p><div class="list">${[{name:'Admin',email:'admin@fitforge.ai',role:'admin'},{name:'Demo User',email:'user@fitforge.ai',role:'user'},...users].slice(0,6).map(u=>`<div class="item"><span>${escapeHTML(u.name||u.email)}</span><span class="tag ${u.role==='admin'?'role-admin':'role-user'}">${u.role}</span></div>`).join('')}</div></div><div class="card"><h3>Content Management</h3><p class="sub">Manage exercise videos, food library and announcements.</p><button class="btn small secondary" onclick="document.querySelector('[data-tab=media]').click()">Review Media</button><button class="btn small secondary" onclick="document.querySelector('[data-tab=workout]').click()">Manage Videos</button><button class="btn small secondary" onclick="downloadBackup()">Export Backup</button></div><div class="card"><h3>Reports</h3><p class="sub">Most common goal: ${state.user.goal}. Current engine: ${state.backend||'browser'}.</p><div class="report-box">${escapeHTML(makeReport())}</div></div></div></div>`}
+function featureHubHTML(){ensureExtras();let e=state.extra,tot=mealTotals(),level=Math.floor(e.xp/100)+1;return `<div class="feature-hub"><div class="grid cols-3"><div class="card"><div class="kpi">XP Level</div><b style="font-size:2rem">Level ${level}</b><div class="bar"><div class="fill" style="width:${e.xp%100}%"></div></div><small class="sub">${e.xp} total XP</small></div><div class="card"><div class="kpi">Streaks</div><p>Workout: ${e.streaks.workout} days</p><p>Diet: ${e.streaks.diet} days</p><p>Water: ${e.streaks.water} days</p></div><div class="card"><div class="kpi">Today Diet</div><b style="font-size:1.5rem">${Math.round(tot.cal)} kcal</b><p class="sub">Protein ${Math.round(tot.p)}g • Carbs ${Math.round(tot.c)}g • Fat ${Math.round(tot.fat)}g</p></div></div><div class="two-col"><div class="card"><h3>Food Library + Meal Builder</h3><p class="sub">Add foods to today's diet tracker.</p><div class="food-list">${foodRows()}</div></div><div class="card"><h3>Workout Logger</h3><div class="form-grid"><input class="input" id="logExercise" placeholder="Exercise e.g. Bench Press"><input class="input" id="logSets" type="number" placeholder="Sets"><input class="input" id="logReps" type="number" placeholder="Reps"><input class="input" id="logWeight" type="number" placeholder="Weight kg"><input class="input" id="logRpe" type="number" placeholder="RPE 1-10"></div><button class="btn" style="margin-top:10px" onclick="logWorkout()">Log Workout</button><div class="list" style="margin-top:12px">${e.workouts.slice(0,3).map(x=>`<div class="item"><span>${escapeHTML(x.ex)} ${x.sets}×${x.reps} @ ${x.wt}kg</span><span class="tag">RPE ${x.rpe}</span></div>`).join('')||'<p class="sub">No workout logs yet.</p>'}</div></div></div><div class="two-col"><div class="card"><h3>Recovery Tracker</h3><div class="form-grid"><input class="input" id="stressLevel" type="number" min="1" max="10" value="${e.recovery.stress}" placeholder="Stress 1-10"><input class="input" id="sorenessLevel" type="number" min="1" max="10" value="${e.recovery.soreness}" placeholder="Soreness 1-10"><input class="input" id="restHr" type="number" value="${e.recovery.hr}" placeholder="Resting HR"></div><button class="btn small" style="margin-top:10px" onclick="saveRecovery()">Save Recovery</button><button class="btn small secondary" style="margin-top:10px" onclick="addWater()">+250ml Water</button><p class="sub" style="margin-top:10px">AI advice: ${recovery()>75?'Push today, recovery looks good.':'Keep intensity moderate and prioritize sleep/hydration.'}</p></div><div class="card"><h3>Measurements</h3><div class="form-grid"><input class="input" id="mWaist" type="number" placeholder="Waist cm"><input class="input" id="mChest" type="number" placeholder="Chest cm"><input class="input" id="mArms" type="number" placeholder="Arms cm"></div><button class="btn small" style="margin-top:10px" onclick="saveMeasurement()">Save Measurements</button><div class="list" style="margin-top:12px">${e.measurements.slice(0,2).map(x=>`<div class="item"><span>${x.date}: Waist ${x.waist} Chest ${x.chest} Arms ${x.arms}</span></div>`).join('')||'<p class="sub">No measurements yet.</p>'}</div></div></div><div class="grid cols-3"><div class="card"><h3>Achievements</h3><div class="badge-card"><div class="badge-icon">🔥</div><div><b>Consistency Beast</b><p class="sub">${e.streaks.workout}+ workout streak</p></div></div><div class="badge-card" style="margin-top:8px"><div class="badge-icon">💧</div><div><b>Hydration Hero</b><p class="sub">Water tracking active</p></div></div></div><div class="card"><h3>Weekly AI Report</h3><div class="report-box">${escapeHTML(makeReport())}</div></div><div class="card"><h3>Tools</h3><button class="btn" style="width:100%;margin-bottom:8px" onclick="downloadPlan()">Download Plan</button><button class="btn secondary" style="width:100%;margin-bottom:8px" onclick="requestReminder()">Enable Reminders</button><button class="btn secondary" style="width:100%;margin-bottom:8px" onclick="downloadBackup()">Download Backup</button><button class="btn secondary" style="width:100%;margin-bottom:8px" onclick="runSystemCheck()">System Check</button><button class="btn secondary" style="width:100%;margin-bottom:8px" onclick="setThemeMode('light')">Light Mode</button><button class="btn secondary" style="width:100%;margin-bottom:8px" onclick="setThemeMode('neon')">Neon Mode</button><button class="btn secondary" style="width:100%;margin-bottom:8px" onclick="setThemeMode('dark')">Dark Mode</button><div class="theme-dots"><button class="theme-dot" style="background:#79ffb7" onclick="setAccent('Green','#79ffb7','#6ee7ff')"></button><button class="theme-dot" style="background:#60a5fa" onclick="setAccent('Blue','#60a5fa','#a78bfa')"></button><button class="theme-dot" style="background:#f472b6" onclick="setAccent('Pink','#f472b6','#a78bfa')"></button><button class="theme-dot" style="background:#fb923c" onclick="setAccent('Orange','#fb923c','#ffd166')"></button></div></div></div><div class="grid cols-3"><div class="card"><h3>Supplement Guide</h3><p>Creatine 3-5g/day, whey optional, caffeine pre-workout if tolerated, omega-3/vitamin D if deficient. Budget protein: eggs, paneer, soy, milk, lentils.</p></div><div class="card"><h3>Community Challenges</h3><p>30-day push-up challenge, 10k steps challenge, protein streak challenge, 12-week transformation.</p></div><div class="card"><h3>Premium/Admin UI</h3><p>Premium: AI check-ins, form review, advanced analytics. Admin: users, goals, videos, feedback and premium stats.</p></div></div></div>`}
+function addWeight(){let v=+$('#newWeight').value;if(!v)return toast('Enter weight first');state.progress.weight.push({day:new Date().toLocaleDateString('en',{weekday:'short'}),value:v});state.progress.weight=state.progress.weight.slice(-8);save();render();toast('Weight logged')}
+function swapMeal(name){const swaps={Breakfast:'Besan chilla + curd OR eggs + toast OR tofu scramble',Lunch:'Rajma/chicken rice bowl OR dal roti salad OR tofu quinoa bowl',Dinner:'Paneer/chicken tikka wrap OR fish curry rice OR lentil soup',Snacks:'Roasted chana, Greek yogurt, milk, fruit, peanuts', 'Pre-Workout':'Banana, dates, coffee, salted lemon water','Post-Workout':'Milk + eggs/paneer/soy chunks/chicken within 2 hours'};toast(`${name} swap: ${swaps[name]||'High protein whole-food option'}`)}
+function openChat(){$('#chatbox').classList.remove('hide');$('#chatInput').focus()} function closeChat(){$('#chatbox').classList.add('hide')}
+function todayCoachReply(){
+ const u=state.user,m=state.macros,w=state.workout,d=state.diet;
+ const dayIndex=new Date().getDay()%Math.max(1,w.days.length);
+ const workout=w.days[dayIndex]||w.days[0];
+ const meals=(d.meals||[]).slice(0,4).map(x=>`${x[0]}: ${x[1]}`).join('\n');
+ return `Here is your plan for today, ${u.name}:\n\n🏋️ Workout: ${workout[0]}\n${workout[1]}\nRest: ${w.rest}\n\n🥗 Diet target: ${m.calories} kcal, ${m.protein}g protein, ${m.carbs}g carbs, ${m.fat}g fat.\n${meals}\n\n✅ Focus today: complete the workout, hit protein, drink 2.5-3.5L water, and sleep 7.5+ hours.`;
+}
+function botReply(q){
+ q=q.toLowerCase(); const u=state.user,m=state.macros,w=state.workout;
+ const swapExercise={squat:'Try goblet squat, leg press, box squat or split squat.',bench:'Try dumbbell press, push-ups or machine chest press.',deadlift:'Try Romanian deadlift, hip thrust or back extension.',pull:'Try band rows, lat pulldown or assisted pull-ups.',burpee:'Try step-back burpees, mountain climbers or fast incline walk.'};
+ if((q.includes('today')||q.includes('aaj')||q.includes('aj'))&&(q.includes('plan')||q.includes('routine')||q.includes('workout')||q.includes('diet')) || /what.*(my|mera).*plan/.test(q) || /plan.*today/.test(q)) return todayCoachReply();
+ for(const k in swapExercise){if(q.includes('swap')&&q.includes(k))return swapExercise[k]+' Keep pain-free range and same effort level.'}
+ if(q.includes('timeline')||q.includes('duration')||q.includes('how long')||q.includes('training chart')){const tl=trainingTimeline(u);return `${tl.title}: recommended duration is ${tl.total} weeks (${durationText(tl.total).months}). Open the Training Chart tab for week-by-week phases.`;}
+ if(q.includes('photo')||q.includes('video')||q.includes('gallery'))return 'Open the Photos/Videos tab to upload progress photos, workout clips and exercise demo videos. You can preview them directly in the app.';
+ if(q.includes('diet')||q.includes('meal')||q.includes('calorie')||q.includes('macro'))return pick([`Your diet target is ${m.calories} kcal: ${m.protein}g protein, ${m.carbs}g carbs and ${m.fat}g fat.`,`For ${u.goal}, keep protein high at ${m.protein}g and adjust calories only after 2 weeks of trend data.`,`A simple plate: 1 protein source, 1 carb source, vegetables and healthy fat. For you: ${state.diet.protein}.`]);
+ if(q.includes('workout')||q.includes('exercise')||q.includes('training'))return pick([`Today do ${w.days[0][0]}: ${w.days[0][1]}. Rest ${w.rest}.`,`Your plan is built for ${u.location}. Session length: ${u.session||'45 minutes'}. Focus on form first, overload second.`,`Progression tip: ${w.progression}`]);
+ if(q.includes('water'))return pick(['Drink 300-500ml water now and add a pinch of salt if you sweat a lot.',`A good target for ${u.weight}kg is roughly ${Math.round(u.weight*35/100)/10}L per day, more in hot weather.`, 'Set a simple rule: 500ml after waking, 500ml around workout, and 250ml with each meal.']);
+ if(q.includes('motivat')||q.includes('lazy')||q.includes('tired'))return pick(['Do the first 5 minutes only. Momentum will handle the rest.','You do not need a perfect day. You need one completed promise today.','Future you is built by boring consistency. Start now.']);
+ if(q.includes('sleep')||q.includes('recovery'))return `Your recovery score is ${recovery()}%. Sleep 7.5+ hours, hydrate, and reduce volume if soreness is high.`;
+ if(q.includes('whey')||q.includes('supplement')||q.includes('protein'))return 'No whey needed. Use eggs, paneer, chicken breast, soy chunks, milk, Greek yogurt, lentils, tofu or curd.';
+ if(q.includes('goal'))return `Your current goal is ${u.goal}. I recommend tracking weight 3x/week, protein daily, and workout performance every session.`;
+ if(q.includes('plan')||q.includes('routine'))return todayCoachReply();
+ return pick(['Ask me: “show my diet”, “swap squats”, “how much protein”, “open gallery”, or “motivate me”.','I can help with workouts, diet, swaps, reminders, progress photos/videos, water, sleep and recovery.','Tell me what went wrong today: missed workout, low protein, no motivation, pain, or no equipment.']);
+}
+async function sendChat(){
+ let input=$('#chatInput'),q=input.value.trim();if(!q)return;
+ $('#chatLog').insertAdjacentHTML('beforeend',`<div class="msg user">${escapeHTML(q)}</div>`);input.value='';
+ $('#chatLog').insertAdjacentHTML('beforeend',`<div class="msg bot" id="typingMsg">Thinking...</div>`);$('#chatLog').scrollTop=$('#chatLog').scrollHeight;
+ const api=await apiRequest('/api/chat',{message:q,state});
+ const reply=(api&&api.reply)?api.reply:botReply(q);
+ const typing=$('#typingMsg'); if(typing){typing.removeAttribute('id'); typing.textContent=reply;} else $('#chatLog').insertAdjacentHTML('beforeend',`<div class="msg bot">${escapeHTML(reply)}</div>`);
+ $('#chatLog').scrollTop=$('#chatLog').scrollHeight;
+}
+function showVoicePanel(title='Listening...',text='Say a command or type it below'){$('#voiceTitle').textContent=title;$('#voiceText').textContent=text;$('#voicePanel').classList.remove('hide')}
+function handleVoice(text){text=(text||'').trim();if(!text)return toast('No voice command detected');toast('Command: '+text);let q=text.toLowerCase();
+ if(q.includes('generate'))generateAI();
+ else if(q.includes('diet')||q.includes('meal')){$$('[data-tab="diet"]')[0].click();location.hash='dashboard'}
+ else if(q.includes('workout')||q.includes('exercise')){$$('[data-tab="workout"]')[0].click();location.hash='dashboard'}
+ else if(q.includes('timeline')||q.includes('training chart')||q.includes('duration')){$$('[data-tab="timeline"]')[0].click();location.hash='dashboard'}
+ else if(q.includes('progress')){$$('[data-tab="progress"]')[0].click();location.hash='dashboard'}
+ else if(q.includes('feature')||q.includes('tracker')||q.includes('food')||q.includes('meal')||q.includes('report')){$$('[data-tab="moreFeatures"]')[0].click();location.hash='dashboard'}
+ else if(q.includes('gym')||q.includes('nearby')||q.includes('map')){$$('[data-tab="nearbyGyms"]')[0].click();location.hash='dashboard'}
+ else if(q.includes('photo')||q.includes('video')||q.includes('gallery')||q.includes('media')){$$('[data-tab="media"]')[0].click();location.hash='dashboard'}
+ else if(q.includes('chat')||q.includes('coach'))openChat();
+ else if(q.includes('water'))toast('Water reminder: drink 300ml now');
+ else {openChat();$('#chatInput').value=text;sendChat();}}
+function startVoice(){const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;showVoicePanel('Listening...','Allow microphone permission. Say: generate plan, show diet, show workout, open gallery, water reminder');
+ if(!SpeechRecognition){$('#voiceTitle').textContent='Microphone API not supported';$('#voiceText').textContent='Use Chrome/Edge, or type your command below.';toast('Voice requires Chrome/Edge. Type command instead.');return}
+ let r=new SpeechRecognition();r.lang=$('#language').value==='hi'?'hi-IN':$('#language').value==='pa'?'pa-IN':'en-US';r.interimResults=true;r.continuous=false;let finalText='';$('#voiceBtn').classList.add('voice-on');
+ r.onresult=e=>{let tx=[...e.results].map(res=>res[0].transcript).join(' ');$('#voiceText').textContent=tx;finalText=tx};
+ r.onerror=e=>{$('#voiceTitle').textContent='Voice error';$('#voiceText').textContent=(e.error==='not-allowed')?'Microphone blocked. Allow mic permission or type command below.':'Could not understand. Try again or type command below.';toast('Voice error: '+e.error)};
+ r.onend=()=>{$('#voiceBtn').classList.remove('voice-on');if(finalText){$('#voicePanel').classList.add('hide');handleVoice(finalText)}};
+ try{r.start()}catch(e){$('#voiceTitle').textContent='Voice already running';$('#voiceText').textContent='Please wait one second and try again.'}}
+
+let autoPlanTimer=null;
+function schedulePlanUpdate(){
+ clearTimeout(autoPlanTimer);
+ autoPlanTimer=setTimeout(()=>{generateAI();},650);
+}
+$$('#goal,#food,#activity,#budget,#session,#timePref,#gender,#height,#weight,#age,input[name="experience"],input[name="location"],#equipChips input').forEach(el=>el.addEventListener('change',()=>{toast('Profile changed — updating custom plan');schedulePlanUpdate();}));
+$('#coachForm').addEventListener('submit',e=>{e.preventDefault();generateAI()});
+$('#sampleBtn').onclick=()=>{['name','age','height','weight','bodyFat'].forEach((id,i)=>{$('#'+id).value=['Simran',28,168,64,24][i]});$('#gender').value='Female';$('#goal').value='Body Recomposition';$('#food').value='Vegetarian';toast('Sample profile filled')};
+$$('.tab').forEach(b=>b.onclick=()=>{$$('.tabView').forEach(v=>v.classList.add('hide'));$('#'+b.dataset.tab).classList.remove('hide');if(b.dataset.tab==='progress')draw('chart2')});
+$('#sendChat').onclick=sendChat;$('#chatInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendChat()});
+$('#language').onchange=e=>{$$('[data-i18n]').forEach(el=>{let k=el.dataset.i18n;if(t[e.target.value][k])el.textContent=t[e.target.value][k]});toast('Language changed')};
+$('#voiceBtn').onclick=startVoice;
+$('#loginOpenBtn').onclick=openAuth;
+
+function initPremiumVisuals(){
+ setTimeout(()=>$('#preloader')?.classList.add('hide-loader'),650);
+ $$('.card,.panel,.section-title,.phone,.mini-stat').forEach((el,i)=>{el.classList.add('reveal');el.style.transitionDelay=(Math.min(i%8,6)*45)+'ms'});
+ const obs=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in-view')}),{threshold:.08});
+ $$('.reveal').forEach(el=>obs.observe(el));
+ const back=$('#backTop');window.addEventListener('scroll',()=>back?.classList.toggle('show',scrollY>520));back&&(back.onclick=()=>scrollTo({top:0,behavior:'smooth'}));
+ initParticles();
+}
+function initParticles(){
+ const c=$('#bgCanvas'); if(!c) return; const ctx=c.getContext('2d'); let w,h,parts=[];
+ function resize(){w=c.width=innerWidth*(devicePixelRatio||1);h=c.height=innerHeight*(devicePixelRatio||1);ctx.setTransform(devicePixelRatio||1,0,0,devicePixelRatio||1,0,0);parts=Array.from({length:Math.min(70,Math.floor(innerWidth/18))},()=>({x:Math.random()*innerWidth,y:Math.random()*innerHeight,r:Math.random()*2+0.6,vx:(Math.random()-.5)*.35,vy:(Math.random()-.5)*.35,a:Math.random()*.55+.18}))}
+ function tick(){ctx.clearRect(0,0,innerWidth,innerHeight);for(let i=0;i<parts.length;i++){let p=parts[i];p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>innerWidth)p.vx*=-1;if(p.y<0||p.y>innerHeight)p.vy*=-1;ctx.beginPath();ctx.fillStyle=`rgba(121,255,183,${p.a})`;ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill();for(let j=i+1;j<parts.length;j++){let q=parts[j],dx=p.x-q.x,dy=p.y-q.y,dist=Math.hypot(dx,dy);if(dist<120){ctx.strokeStyle=`rgba(110,231,255,${(1-dist/120)*.12})`;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke()}}}requestAnimationFrame(tick)}
+ addEventListener('resize',resize);resize();tick();
+}
+
+window.addEventListener('resize',()=>{draw('chart');draw('chart2')});
+initPremiumVisuals();
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('service-worker.js').catch(()=>{}));}
+updateUserUI();
+checkBackend();
+(()=>{let mode=localStorage.getItem('fitforge-theme-mode')||'dark';document.body.classList.remove('light-mode','neon-mode');if(mode==='light')document.body.classList.add('light-mode');if(mode==='neon')document.body.classList.add('neon-mode');})();
+if(!state)generateDefault();render();
+</script>
+</body>
+</html>

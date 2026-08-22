@@ -1,0 +1,17 @@
+{
+  "name": "FitForge AI Fitness Coach",
+  "short_name": "FitForge AI",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070912",
+  "theme_color": "#79ffb7",
+  "description": "AI-powered fitness coach for workouts, diet, progress and media tracking.",
+  "icons": [
+    {
+      "src": "assets/fitforge-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
